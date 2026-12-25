@@ -33,6 +33,20 @@ export default function Webshop() {
             Zodra de winkel open is, ga je vanaf deze pagina door naar de
             winkel.
           </p>
+          <div
+            className="vx-opkomst mx-auto mt-10 max-w-xl rounded-[2rem] border border-slate-200 bg-white p-8 text-left shadow-sm"
+            style={{ animationDelay: "440ms" }}
+          >
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-500">
+              Straks te koop
+            </p>
+            <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-950">
+              De wandhouder voor je iPad
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-600">
+              Je scherm strak aan de muur. Eigen ontwerp.
+            </p>
+          </div>
         </div>
       </section>
       <Voet />

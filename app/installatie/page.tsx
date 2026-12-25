@@ -98,9 +98,28 @@ const keuken: Punt[] = [
   {
     x: 21,
     y: 55.5,
-    titel: "Licht laag in de wand",
+    titel: "Eén slimme schakelaar",
     tekst:
-      "Een klein lampje in de wand dat naar beneden schijnt. Genoeg om in het donker de weg te vinden.",
+      "De schakelaar van Loxone. Eén schakelaar met vijf drukpunten, in plaats van vijf losse schakelaars naast elkaar.",
+    lijst: [
+      "Eén tik: het licht aan of een andere sfeer",
+      "Twee keer tikken: alles in de kamer uit",
+      "Ook voor zonwering en muziek",
+    ],
+  },
+  {
+    x: 20,
+    y: 24.5,
+    titel: "Aanwezigheidsmelder",
+    tekst:
+      "Klein in het plafond. Ziet of er iemand in de keuken is: het licht gaat vanzelf aan en weer uit als de ruimte leeg is.",
+  },
+  {
+    x: 71.5,
+    y: 19,
+    titel: "Ventilatie",
+    tekst:
+      "Het ventiel van de mechanische ventilatie. Voert kooklucht en vocht af, zodat de lucht in de keuken fris blijft.",
   },
   {
     x: 94,
@@ -242,15 +261,52 @@ export default function Installatie() {
             <div className="vx-zweef absolute -left-16 -top-16 h-64 w-64 rounded-full bg-lime-400/15 blur-3xl" />
             <div className="relative flex flex-col justify-center">
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-400">
-                Dealer van Loxone
+                Loxone Silver Partner
               </p>
               <h2 className="mt-4 text-3xl font-black tracking-tight md:text-4xl">
-                Het hele huis op één scherm
+                Een rij schakelaars naast de deur is verleden tijd
               </h2>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
-                Wij zijn dealer van Loxone. Advies, levering, installatie en
-                programmeren komen bij ons uit één hand: van de kast tot de
-                tablet aan de muur.
+              <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-300">
+                Wij denken vooruit. De basis is aanwezigheid: het huis weet in
+                welke kamer je bent en regelt licht, klimaat en muziek vanzelf.
+                Wil je zelf iets kiezen, dan doe je dat op één scherm aan de
+                muur of met één slimme schakelaar per kamer.
+              </p>
+              <ul className="mt-8 grid gap-4 md:grid-cols-3">
+                {[
+                  {
+                    titel: "Aanwezigheid is de basis",
+                    tekst:
+                      "Een melder in het plafond. Licht aan als je binnenkomt, uit als de kamer leeg is.",
+                  },
+                  {
+                    titel: "Eén scherm aan de muur",
+                    tekst:
+                      "Het hele huis op één plek: licht, klimaat, muziek en wie er voor de deur staat.",
+                  },
+                  {
+                    titel: "Eén schakelaar per kamer",
+                    tekst:
+                      "Vijf drukpunten in plaats van vijf schakelaars. Twee keer tikken en alles gaat uit.",
+                  },
+                ].map((punt) => (
+                  <li
+                    key={punt.titel}
+                    className="rounded-2xl border border-white/10 bg-white/5 p-5"
+                  >
+                    <p className="text-lg font-black text-white">
+                      {punt.titel}
+                    </p>
+                    <p className="mt-2 text-base leading-7 text-slate-300">
+                      {punt.tekst}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-8 max-w-3xl text-base leading-7 text-slate-400">
+                We bouwen dit met Loxone, waarvan wij Silver Partner zijn.
+                Advies, levering, installatie en programmeren komen bij ons uit
+                één hand: van de kast tot het scherm aan de muur.
               </p>
             </div>
           </div>

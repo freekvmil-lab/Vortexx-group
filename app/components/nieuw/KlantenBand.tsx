@@ -37,7 +37,7 @@ export default function KlantenBand({
             <span
               key={`${merk.naam}-${i}`}
               aria-hidden={dubbel}
-              className="px-8"
+              className="flex items-center gap-3 px-8"
             >
               <img
                 src={merk.logo}
@@ -46,6 +46,13 @@ export default function KlantenBand({
                 decoding="async"
                 className={`vx-band-logo w-auto max-w-[11rem] object-contain ${merk.hoog ? "h-14" : "h-8"} ${donker ? "donker" : ""}`}
               />
+              {merk.bij && (
+                <span
+                  className={`whitespace-nowrap text-xl font-black tracking-tight ${donker ? "text-white/75" : "text-slate-500"}`}
+                >
+                  {merk.bij}
+                </span>
+              )}
             </span>
           ) : (
             <span

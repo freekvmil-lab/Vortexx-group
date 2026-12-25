@@ -4,6 +4,7 @@ export interface Merk {
   naam: string;
   logo?: string; // pad onder /public, met doorzichtige achtergrond
   hoog?: boolean; // logo dat hoger dan breed is: iets groter tonen
+  bij?: string; // korte tekst achter het logo, bijvoorbeeld de naam van het certificaat
 }
 
 // Festivals.
@@ -46,6 +47,10 @@ export const CERTIFICATEN: Merk[] = [
   { naam: "Hoogwerker" },
   { naam: "NEN 3140" },
   { naam: "NEN 1010" },
-  { naam: "UniFi", logo: "/images/logos/unifi.svg" },
-  { naam: "Loxone dealer" },
+  {
+    naam: "UniFi Full Stack Professional",
+    logo: "/images/logos/unifi.svg",
+    bij: "Full Stack Professional",
+  },
+  { naam: "Loxone Silver Partner" },
 ];
