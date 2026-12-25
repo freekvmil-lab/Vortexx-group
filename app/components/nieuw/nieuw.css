@@ -1,0 +1,263 @@
+/* Beweging voor de nieuwe pagina's. Onderaan: alles staat stil voor wie "minder beweging" aan heeft staan. */
+
+@keyframes vx-zweef {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(50px, 35px, 0) scale(1.18);
+  }
+}
+@keyframes vx-zweef-terug {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-60px, 25px, 0) scale(0.92);
+  }
+}
+@keyframes vx-opkomst {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vx-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.14) translate(-1.5%, -1.5%);
+  }
+}
+@keyframes vx-stroom {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vx-wieg {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes vx-knipper {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes vx-praat {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(2);
+  }
+}
+@keyframes vx-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vx-vonk {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Lichtvlekken op de achtergrond die langzaam drijven */
+.vx-zweef {
+  animation: vx-zweef 11s ease-in-out infinite alternate;
+}
+.vx-zweef-terug {
+  animation: vx-zweef-terug 14s ease-in-out infinite alternate;
+}
+/* Tekst die bij het openen van de pagina omhoog komt */
+.vx-opkomst {
+  animation: vx-opkomst 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* Foto die heel langzaam inzoomt */
+.vx-kenburns {
+  animation: vx-kenburns 20s ease-in-out infinite alternate;
+}
+/* Het lichtje dat door de kabel loopt */
+.vx-stroom {
+  stroke-dasharray: 70 930;
+  animation: vx-stroom 3.6s linear infinite;
+}
+
+/* Blokken die in beeld schuiven bij het scrollen (zie Verschijn.tsx) */
+.vx-verschijn {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.vx-verschijn[data-wacht="ja"] {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+/* De pratende stekker */
+.vx-wieg {
+  transform-origin: 78% 100%;
+  animation: vx-wieg 3.2s ease-in-out infinite alternate;
+}
+.vx-oog {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vx-knipper 4.6s infinite;
+}
+.vx-mond {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s;
+}
+.vx-mond.vx-praat {
+  animation: vx-praat 0.2s ease-in-out infinite alternate;
+}
+.vx-vonk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vx-vonk 1.6s ease-in-out infinite;
+}
+.vx-pop {
+  animation: vx-pop 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-zweef,
+  .vx-zweef-terug,
+  .vx-opkomst,
+  .vx-kenburns,
+  .vx-stroom,
+  .vx-wieg,
+  .vx-oog,
+  .vx-mond.vx-praat,
+  .vx-vonk,
+  .vx-pop {
+    animation: none;
+  }
+  .vx-verschijn {
+    transition: none;
+  }
+  .vx-verschijn[data-wacht="ja"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tweede ronde: aanscherpen */
+
+/* Het lichtje in de kabel gloeit, en er loopt een tweede lichtje achteraan */
+.vx-stroom {
+  filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.85));
+}
+.vx-stroom-2 {
+  animation-delay: -1.8s;
+  opacity: 0.55;
+}
+
+/* Lijntje bovenin dat meegroeit terwijl je door de pagina scrolt */
+.vx-voortgang {
+  height: 3px;
+  background: linear-gradient(90deg, #f97316, #fbbf24);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+@keyframes vx-voortgang {
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .vx-voortgang {
+    animation: vx-voortgang linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Streepje onder een menulink dat uitschuift */
+.vx-link {
+  position: relative;
+}
+.vx-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: #f97316;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+.vx-link:hover::after,
+.vx-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* De knop "Offerte aanvragen" ademt zacht */
+@keyframes vx-gloed {
+  from {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgba(249, 115, 22, 0);
+  }
+}
+.vx-gloed {
+  animation: vx-gloed 2.4s ease-out infinite;
+}
+
+/* Duidelijke rand als je met het toetsenbord door de pagina gaat */
+.vx-pagina a:focus-visible,
+.vx-pagina button:focus-visible,
+.vx-pagina input:focus-visible,
+.vx-pagina textarea:focus-visible {
+  outline: 3px solid #fb923c;
+  outline-offset: 3px;
+}
+
+/* De lichtvlekken bewegen op de videokaart, dat houdt het scrollen soepel */
+.vx-zweef,
+.vx-zweef-terug,
+.vx-kenburns {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-gloed,
+  .vx-voortgang {
+    animation: none;
+  }
+  .vx-link::after {
+    transition: none;
+  }
+}

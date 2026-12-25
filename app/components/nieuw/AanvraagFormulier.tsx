@@ -1,0 +1,667 @@
+"use client";
+
+import { useForm } from "@formspree/react";
+import { useRef, useState, useEffect } from "react";
+
+const MAANDEN = [
+  "januari",
+  "februari",
+  "maart",
+  "april",
+  "mei",
+  "juni",
+  "juli",
+  "augustus",
+  "september",
+  "oktober",
+  "november",
+  "december",
+];
+const WEEKDAGEN = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+
+// Wat je kunt aanvinken. Bij een evenement gaat het om wat er op het terrein moet staan,
+// bij elektra en installatie om wat er in huis of bedrijf gemaakt moet worden.
+const ONDERDELEN = {
+  evenement: ["Netwerk", "Stroom", "Werktekeningen", "Systeemtechniek"],
+  installatie: [
+    "Elektra en meterkast",
+    "Verlichting",
+    "Slimme bediening (Loxone)",
+    "Wifi en netwerk",
+    "Audio",
+    "Ventilatie",
+    "Iets anders",
+  ],
+};
+const PANDEN = ["Woning", "Bedrijfspand", "Verbouwing of nieuwbouw"];
+// Bij een evenement: welke delen van de klus erbij horen.
+const FASES = ["Werkvoorbereiding", "Preppen", "Uitvoering op locatie"];
+
+function iso(jaar: number, maand: number, dag: number) {
+  return `${jaar}-${String(maand + 1).padStart(2, "0")}-${String(dag).padStart(2, "0")}`;
+}
+
+function mooi(dag: string) {
+  const [j, m, d] = dag.split("-").map(Number);
+  return `${d} ${MAANDEN[m - 1]} ${j}`;
+}
+
+interface Props {
+  // Waar de aanvraag heen gaat: het opdrachtenprogramma. Leeg = geen programma bereikbaar;
+  // dan gaat de aanvraag via het gewone formulier van de site en staan er datumvelden in plaats van de kalender.
+  actie: string;
+  soort: "evenement" | "installatie";
+  vandaag: string; // jjjj-mm-dd, volgens het programma
+  tot: string; // laatste dag van de kalender
+  vol: string[]; // dagen waarop geen ruimte meer is
+}
+
+const veld =
+  "w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 placeholder:text-slate-400 transition focus:border-orange-400 focus:outline-none focus:ring-4 focus:ring-orange-100";
+const kopje = "text-sm font-bold uppercase tracking-[0.2em]";
+// Hetzelfde formulier bij Formspree als het contactformulier van de site.
+const FORMULIER = "xgopldrl";
+
+// Een aanvinkknop. Wat is aangevinkt gaat als tekst mee in de aanvraag.
+function Keuze({
+  naam,
+  aan,
+  wissel,
+  donker,
+  rond = false,
+  groep,
+}: {
+  naam: string;
+  aan: boolean;
+  wissel: () => void;
+  donker?: boolean;
+  rond?: boolean;
+  groep?: string; // keuzerondjes die bij elkaar horen
+}) {
+  const uit = donker
+    ? "border-white/20 bg-white/5 text-slate-200 hover:border-white/50"
+    : "border-slate-300 bg-white text-slate-700 hover:border-orange-400";
+  return (
+    <label
+      className={`cursor-pointer rounded-2xl border px-4 py-3 text-sm font-bold transition duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-400 ${
+        aan ? "border-orange-500 bg-orange-500 text-white shadow-md" : uit
+      }`}
+    >
+      <input
+        type={rond ? "radio" : "checkbox"}
+        name={groep}
+        value={groep ? naam : undefined}
+        checked={aan}
+        onChange={wissel}
+        className="sr-only"
+      />
+      {aan ? "✓ " : ""}
+      {naam}
+    </label>
+  );
+}
+
+// Het aanvraagformulier. Voor een evenement met de kalender (vrije en volle dagen, net als bij het
+// boeken van een verblijf); voor elektra en installatie een eigen formulier zonder kalender.
+export default function AanvraagFormulier({
+  actie,
+  soort,
+  vandaag,
+  tot,
+  vol,
+}: Props) {
+  const [begin, setBegin] = useState("");
+  const [eind, setEind] = useState("");
+  const [stap, setStap] = useState(0); // hoeveel maanden vooruit gebladerd
+  const [onderdelen, setOnderdelen] = useState<string[]>([]);
+  const [pand, setPand] = useState("");
+  const [toelichting, setToelichting] = useState("");
+  const [fases, setFases] = useState<string[]>([]);
+  const [geenDatum, setGeenDatum] = useState(false); // "de dagen weet ik nog niet"
+  const [fout, setFout] = useState("");
+  const kalender = useRef<HTMLDivElement>(null);
+  const evenement = soort === "evenement";
+  const zonderProgramma = !actie;
+  const [verzending, verstuur] = useForm(FORMULIER);
+  const klaar = useRef<HTMLDivElement>(null);
+
+  // Na het versturen is de pagina ineens veel korter: breng de bevestiging in beeld.
+  useEffect(() => {
+    if (verzending.succeeded && klaar.current) {
+      klaar.current.scrollIntoView({ block: "center" });
+      klaar.current.focus({ preventScroll: true });
+    }
+  }, [verzending.succeeded]);
+
+  const [jaar0, maand0] = vandaag.split("-").map(Number);
+  const laatsteStap =
+    (Number(tot.slice(0, 4)) - jaar0) * 12 + Number(tot.slice(5, 7)) - maand0;
+  const volleDagen = new Set(vol);
+  const jaar = jaar0 + Math.floor((maand0 - 1 + stap) / 12);
+  const maand = (maand0 - 1 + stap) % 12;
+  const dagenInMaand = new Date(jaar, maand + 1, 0).getDate();
+  const leegVooraf = (new Date(jaar, maand, 1).getDay() + 6) % 7; // maandag eerst
+
+  function tik(dag: string) {
+    if (!begin || eind) {
+      setBegin(dag);
+      setEind("");
+    } else if (dag < begin) {
+      setEind(begin);
+      setBegin(dag);
+    } else if (dag === begin) {
+      setBegin("");
+    } else {
+      setEind(dag);
+    }
+  }
+
+  function wisselFase(naam: string) {
+    setFases((nu) =>
+      nu.includes(naam) ? nu.filter((n) => n !== naam) : [...nu, naam],
+    );
+  }
+
+  // Een evenement zonder dagen versturen kan alleen als je dat bewust aanvinkt.
+  function bijVersturen(e: React.FormEvent<HTMLFormElement>) {
+    if (evenement && !begin && !geenDatum) {
+      e.preventDefault();
+      setFout(
+        zonderProgramma
+          ? "Vul eerst de eerste dag in, of vink aan dat je de dagen nog niet weet."
+          : "Kies eerst je dagen in de kalender, of vink aan dat je de dagen nog niet weet.",
+      );
+      kalender.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    if (zonderProgramma) verstuur(e);
+  }
+
+  function wisselOnderdeel(naam: string) {
+    setOnderdelen((nu) =>
+      nu.includes(naam) ? nu.filter((n) => n !== naam) : [...nu, naam],
+    );
+  }
+
+  const laatste = eind || begin;
+  const volInKeuze =
+    begin !== "" && vol.some((dag) => dag >= begin && dag <= laatste);
+
+  // Het programma kent één veld voor de klus. Daarin zetten we wat is aangevinkt, met de toelichting eronder.
+  const werk = [
+    !evenement && pand ? `Soort pand: ${pand}` : "",
+    onderdelen.length ? `Onderdelen: ${onderdelen.join(", ")}` : "",
+    evenement && fases.length ? `Hoort erbij: ${fases.join(", ")}` : "",
+    evenement && !begin && geenDatum ? "Dagen: nog niet bekend" : "",
+    toelichting.trim(),
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const gegevens = (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-2 text-sm font-semibold text-slate-200">
+          {evenement ? "Organisatie" : "Bedrijf (of je eigen naam)"}
+          <input
+            name="bedrijf"
+            required
+            maxLength={200}
+            autoComplete="organization"
+            className={veld}
+          />
+        </label>
+        <label className="grid gap-2 text-sm font-semibold text-slate-200">
+          Je naam
+          <input
+            name="contact"
+            required
+            maxLength={200}
+            autoComplete="name"
+            className={veld}
+          />
+        </label>
+        <label className="grid gap-2 text-sm font-semibold text-slate-200">
+          E-mailadres
+          <input
+            name={zonderProgramma ? "email" : "mail"}
+            type="email"
+            required
+            maxLength={200}
+            autoComplete="email"
+            className={veld}
+          />
+        </label>
+        <label className="grid gap-2 text-sm font-semibold text-slate-200">
+          Telefoon
+          <input
+            name="telefoon"
+            type="tel"
+            maxLength={200}
+            autoComplete="tel"
+            className={veld}
+          />
+        </label>
+      </div>
+      {/* Vangnet tegen robots: een mens ziet dit veld niet en laat het leeg. */}
+      <div className="hidden" aria-hidden="true">
+        <label>
+          Laat dit veld leeg
+          <input
+            type="text"
+            name={zonderProgramma ? "_gotcha" : "website"}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </label>
+      </div>
+      <input type="hidden" name="soort" value={soort} />
+      {zonderProgramma && (
+        <input
+          type="hidden"
+          name="_subject"
+          value={
+            evenement
+              ? "Aanvraag evenement via de site"
+              : "Aanvraag elektra en installatie via de site"
+          }
+        />
+      )}
+      <input type="hidden" name="werk" value={werk} />
+      <input type="hidden" name="begin" value={evenement ? begin : ""} />
+      <input type="hidden" name="eind" value={evenement ? eind : ""} />
+      {verzending.errors && (
+        <p
+          role="alert"
+          className="rounded-xl bg-orange-50 px-4 py-3 text-sm font-bold text-orange-800"
+        >
+          Versturen lukte niet. Probeer het nog een keer, of stuur ons een
+          bericht via WhatsApp.
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={verzending.submitting}
+        className="mt-2 rounded-2xl bg-orange-500 px-6 py-4 text-base font-bold text-white shadow-lg shadow-orange-500/30 transition hover:scale-[1.02] disabled:opacity-60 disabled:hover:scale-100"
+      >
+        {verzending.submitting ? "Versturen…" : "Aanvraag versturen"}
+      </button>
+      <p className="text-sm text-slate-400">
+        Een aanvraag is nog geen opdracht. We bekijken je aanvraag. Kunnen we
+        het doen, dan krijg je een offerte met opdrachtbevestiging. We gebruiken
+        wat je hier invult alleen om je aanvraag te beantwoorden.
+      </p>
+    </>
+  );
+
+  if (verzending.succeeded) {
+    return (
+      <div
+        ref={klaar}
+        tabIndex={-1}
+        role="status"
+        className="vx-pop scroll-mt-40 rounded-[2rem] bg-slate-950 p-10 text-center text-white shadow-xl outline-none"
+      >
+        <div className="text-4xl text-orange-400">✓</div>
+        <p className="mt-4 text-2xl font-black">Aanvraag ontvangen</p>
+        <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-slate-300">
+          We bekijken je aanvraag en nemen contact met je op. Een aanvraag is
+          nog geen opdracht.
+        </p>
+      </div>
+    );
+  }
+
+  // Zonder programma verstuurt de pagina zelf; anders gaat het formulier rechtstreeks naar het programma.
+  const doel = zonderProgramma ? {} : { method: "post", action: actie };
+
+  if (!evenement) {
+    // Elektra en installatie: eerst de klus, daarna je gegevens. Geen kalender.
+    return (
+      <form
+        {...doel}
+        onSubmit={bijVersturen}
+        className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]"
+      >
+        <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl lg:p-8">
+          <p className={`${kopje} text-orange-500`}>Je klus</p>
+          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+            Wat wil je laten maken
+          </h2>
+
+          <fieldset className="mt-6">
+            <legend className="text-sm font-semibold text-slate-700">
+              Waar gaat het om (meer mag)
+            </legend>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              {ONDERDELEN.installatie.map((naam) => (
+                <Keuze
+                  key={naam}
+                  naam={naam}
+                  aan={onderdelen.includes(naam)}
+                  wissel={() => wisselOnderdeel(naam)}
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="mt-6">
+            <legend className="text-sm font-semibold text-slate-700">
+              Waar is het
+            </legend>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              {PANDEN.map((naam) => (
+                <Keuze
+                  key={naam}
+                  naam={naam}
+                  aan={pand === naam}
+                  wissel={() => setPand(naam)}
+                  rond
+                  groep="pand"
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-2 text-sm font-semibold text-slate-700">
+              Plaats
+              <input
+                name="locatie"
+                maxLength={200}
+                placeholder="Bijvoorbeeld Naarden"
+                className={veld}
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-slate-700">
+              Wanneer ongeveer
+              <input
+                name="datums"
+                maxLength={200}
+                placeholder="Bijvoorbeeld in het voorjaar"
+                className={veld}
+              />
+            </label>
+          </div>
+          <label className="mt-4 grid gap-2 text-sm font-semibold text-slate-700">
+            Vertel wat er klaar moet zijn
+            <textarea
+              required
+              rows={5}
+              maxLength={3000}
+              value={toelichting}
+              onChange={(e) => setToelichting(e.target.value)}
+              placeholder="Bijvoorbeeld: de meterkast vervangen en in de woonkamer spots die je kunt dimmen"
+              className={veld}
+            />
+          </label>
+        </div>
+
+        <div className="rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl lg:p-8">
+          <p className={`${kopje} text-orange-400`}>Je gegevens</p>
+          <p className="mt-3 text-base leading-7 text-slate-300">
+            Na je aanvraag nemen we contact op om de klus door te nemen.
+          </p>
+          <div className="mt-5 grid gap-4">{gegevens}</div>
+        </div>
+      </form>
+    );
+  }
+
+  // Evenement: links de kalender, rechts wat er moet staan.
+  return (
+    <form
+      {...doel}
+      onSubmit={bijVersturen}
+      className="grid gap-8 lg:grid-cols-[1fr_1fr]"
+    >
+      <div
+        ref={kalender}
+        className="scroll-mt-40 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl lg:p-8"
+      >
+        {zonderProgramma ? (
+          <>
+            <p className={`${kopje} text-orange-500`}>Wanneer</p>
+            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+              Om welke dagen gaat het
+            </h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm font-semibold text-slate-700">
+                Eerste dag
+                <input
+                  type="date"
+                  min={vandaag}
+                  value={begin}
+                  onChange={(e) => {
+                    setBegin(e.target.value);
+                    if (eind && e.target.value > eind) setEind("");
+                    setFout("");
+                  }}
+                  className={veld}
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-semibold text-slate-700">
+                Laatste dag
+                <input
+                  type="date"
+                  min={begin || vandaag}
+                  value={eind}
+                  onChange={(e) => setEind(e.target.value)}
+                  className={veld}
+                />
+              </label>
+            </div>
+            <p className="mb-4 mt-4 text-base leading-7 text-slate-600">
+              Reken opbouw en afbouw mee. We laten daarna weten of het kan.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className={`${kopje} text-orange-500`}>Wanneer</p>
+            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+              Kijk of we ruimte hebben
+            </h2>
+
+            <div className="mt-6 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setStap(stap - 1)}
+                disabled={stap <= 0}
+                aria-label="Vorige maand"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 text-lg font-bold transition hover:border-orange-400 hover:text-orange-600 disabled:opacity-30"
+              >
+                ←
+              </button>
+              <div
+                aria-live="polite"
+                className="text-lg font-black capitalize text-slate-950"
+              >
+                {MAANDEN[maand]} {jaar}
+              </div>
+              <button
+                type="button"
+                onClick={() => setStap(stap + 1)}
+                disabled={stap >= laatsteStap}
+                aria-label="Volgende maand"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 text-lg font-bold transition hover:border-orange-400 hover:text-orange-600 disabled:opacity-30"
+              >
+                →
+              </button>
+            </div>
+
+            <div
+              key={`${jaar}-${maand}`}
+              className="vx-pop mt-5 grid grid-cols-7 gap-1.5"
+            >
+              {WEEKDAGEN.map((w) => (
+                <div
+                  key={w}
+                  className="pb-1 text-center text-xs font-bold uppercase text-slate-400"
+                >
+                  {w}
+                </div>
+              ))}
+              {Array.from({ length: leegVooraf }, (_, i) => (
+                <span key={`leeg-${i}`} />
+              ))}
+              {Array.from({ length: dagenInMaand }, (_, i) => {
+                const dag = iso(jaar, maand, i + 1);
+                const voorbij = dag < vandaag;
+                const isVol = volleDagen.has(dag);
+                const gekozen = begin !== "" && dag >= begin && dag <= laatste;
+                const rand = dag === begin || dag === laatste;
+                return (
+                  <button
+                    key={dag}
+                    type="button"
+                    disabled={voorbij}
+                    onClick={() => tik(dag)}
+                    aria-pressed={gekozen}
+                    aria-label={`${i + 1} ${MAANDEN[maand]}, ${voorbij ? "voorbij" : isVol ? "vol" : "vrij"}`}
+                    className={`flex aspect-square items-center justify-center rounded-xl text-sm font-bold transition duration-200 ${
+                      voorbij
+                        ? "text-slate-300"
+                        : gekozen
+                          ? rand
+                            ? "scale-105 bg-orange-500 text-white shadow-md shadow-orange-200"
+                            : "bg-orange-100 text-orange-700"
+                          : isVol
+                            ? "bg-slate-100 text-slate-400 line-through hover:bg-slate-200"
+                            : "bg-emerald-50 text-emerald-800 hover:scale-110 hover:bg-emerald-100"
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 rounded bg-emerald-100" /> vrij
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 rounded bg-slate-200" /> vol
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 rounded bg-orange-500" /> jouw keuze
+              </span>
+            </div>
+
+            <p
+              role="status"
+              className="mt-4 min-h-[3rem] text-base font-semibold text-slate-800"
+            >
+              {!begin &&
+                "Tik de eerste dag aan en daarna de laatste dag, opbouw en afbouw meegerekend."}
+              {begin &&
+                !eind &&
+                `Gekozen: ${mooi(begin)}. Tik een laatste dag aan als het meer dagen zijn.`}
+              {begin &&
+                eind &&
+                `Gekozen: ${mooi(begin)} tot en met ${mooi(eind)}.`}
+              {volInKeuze && (
+                <span className="mt-1 block text-sm font-semibold text-orange-700">
+                  Op een of meer van deze dagen zitten we vol. Je kunt de
+                  aanvraag wel versturen; we kijken dan wat er kan.
+                </span>
+              )}
+            </p>
+          </>
+        )}
+        <label className="mt-2 flex cursor-pointer items-center gap-3 text-sm font-semibold text-slate-700">
+          <input
+            type="checkbox"
+            checked={geenDatum}
+            onChange={(e) => {
+              setGeenDatum(e.target.checked);
+              setFout("");
+            }}
+            className="h-5 w-5 accent-orange-600"
+          />
+          De dagen weet ik nog niet
+        </label>
+        {fout && !begin && !geenDatum && (
+          <p
+            role="alert"
+            className="mt-3 rounded-xl bg-orange-50 px-4 py-3 text-sm font-bold text-orange-800"
+          >
+            {fout}
+          </p>
+        )}
+      </div>
+
+      <div className="rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl lg:p-8">
+        <p className={`${kopje} text-orange-400`}>Je evenement</p>
+        <fieldset className="mt-4">
+          <legend className="text-sm font-semibold text-slate-200">
+            Wat moet er staan (meer mag)
+          </legend>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            {ONDERDELEN.evenement.map((naam) => (
+              <Keuze
+                key={naam}
+                naam={naam}
+                aan={onderdelen.includes(naam)}
+                wissel={() => wisselOnderdeel(naam)}
+                donker
+              />
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="mt-5">
+          <legend className="text-sm font-semibold text-slate-200">
+            Wat hoort erbij (meer mag)
+          </legend>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            {FASES.map((naam) => (
+              <Keuze
+                key={naam}
+                naam={naam}
+                aan={fases.includes(naam)}
+                wissel={() => wisselFase(naam)}
+                donker
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="mt-5 grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-2 text-sm font-semibold text-slate-200">
+              Evenement en locatie
+              <input
+                name="locatie"
+                maxLength={200}
+                placeholder="Naam en plaats"
+                className={veld}
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-slate-200">
+              Opbouw en afbouw
+              <input
+                name="datums"
+                maxLength={200}
+                placeholder="Bijvoorbeeld opbouw vanaf 08:00"
+                className={veld}
+              />
+            </label>
+          </div>
+          <label className="grid gap-2 text-sm font-semibold text-slate-200">
+            Vertel wat er klaar moet zijn
+            <textarea
+              required
+              rows={4}
+              maxLength={3000}
+              value={toelichting}
+              onChange={(e) => setToelichting(e.target.value)}
+              placeholder="Bijvoorbeeld: netwerk en stroom op het terrein, opgebouwd en na afloop afgebouwd"
+              className={veld}
+            />
+          </label>
+          {gegevens}
+        </div>
+      </div>
+    </form>
+  );
+}
