@@ -2,9 +2,15 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+// Aan welke kant van het onderdeel het nummer staat: links, rechts, boven, onder of schuin.
+export type Kant = "l" | "r" | "b" | "o" | "lb" | "rb" | "lo" | "ro";
+
 export interface Punt {
   x: number; // plek op de foto in procenten, van links
   y: number; // van boven
+  // Met een kant staat het nummer naast het onderdeel, met een lijntje ernaartoe.
+  // Zo blijft het onderdeel zelf (een spot, een melder) zichtbaar. Zonder kant staat het nummer erop.
+  kant?: Kant;
   titel: string;
   tekst: string;
   lijst?: string[];
@@ -19,6 +25,20 @@ interface KlikFotoProps {
   hoogte?: number;
   lui?: boolean; // pas laden als je er bijna bent
 }
+
+// Hoe ver het nummer van het onderdeel af staat, in beeldpunten: [naar rechts, naar beneden, hoek van het lijntje].
+const AFSTAND = 40;
+const SCHUIN = 28;
+const NAAST: Record<Kant, [number, number, number]> = {
+  r: [AFSTAND, 0, 0],
+  ro: [SCHUIN, SCHUIN, 45],
+  o: [0, AFSTAND, 90],
+  lo: [-SCHUIN, SCHUIN, 135],
+  l: [-AFSTAND, 0, 180],
+  lb: [-SCHUIN, -SCHUIN, 225],
+  b: [0, -AFSTAND, 270],
+  rb: [SCHUIN, -SCHUIN, 315],
+};
 
 // Een foto met punten. Tik op een punt en de uitleg springt op de foto zelf open, bij dat punt.
 export default function KlikFoto({
@@ -75,7 +95,12 @@ export default function KlikFoto({
     k.style.overflowY = "auto";
     const eigen = k.offsetHeight;
     const plek = (punt.y / 100) * hoog;
-    const gewild = punt.y < 50 ? plek + 30 : plek - 30 - eigen;
+    // Staat het nummer onder of boven het onderdeel, dan schuift de uitleg zoveel verder op.
+    const naast = punt.kant ? NAAST[punt.kant][1] : 0;
+    const gewild =
+      punt.y < 50
+        ? plek + Math.max(naast, 0) + 30
+        : plek + Math.min(naast, 0) - 30 - eigen;
     const boven = Math.max(8, Math.min(gewild, hoog - eigen - 8));
     k.style.top = `${boven}px`;
     k.style.bottom = "auto";
@@ -104,7 +129,7 @@ export default function KlikFoto({
 @media (prefers-reduced-motion: reduce) { .vx-op { animation: none; } }`}</style>
 
       <div
-        className={`rounded-[2rem] border border-slate-200 bg-white p-3 shadow-xl ${staand ? "mx-auto w-full max-w-md" : ""}`}
+        className={`min-w-0 rounded-[2rem] border border-slate-200 bg-white p-3 shadow-xl ${staand ? "mx-auto w-full max-w-md" : ""}`}
       >
         <div ref={foto} className="relative">
           <img
@@ -118,26 +143,63 @@ export default function KlikFoto({
             className="block h-auto w-full rounded-[1.5rem]"
           />
 
-          {punten.map((p, i) => (
-            <button
-              key={p.titel}
-              type="button"
-              onClick={(e) => kies(i, e.currentTarget)}
-              aria-label={`Punt ${i + 1}: ${p.titel}`}
-              aria-expanded={i === actief}
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              className={`absolute z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-black shadow-lg transition duration-300 hover:scale-110 ${
-                i === actief
-                  ? "scale-110 bg-white text-orange-600"
-                  : "bg-orange-500 text-white"
-              }`}
-            >
-              {actief === null && (
-                <span className="absolute inset-0 animate-ping rounded-full bg-orange-400/60 motion-reduce:hidden" />
-              )}
-              <span className="relative">{i + 1}</span>
-            </button>
-          ))}
+          {punten.map((p, i) => {
+            const [dx, dy, hoek] = p.kant ? NAAST[p.kant] : [0, 0, 0];
+            return (
+              <div
+                key={p.titel}
+                className="absolute z-10"
+                style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              >
+                {p.kant && (
+                  <>
+                    {/* Het lijntje van het onderdeel naar het nummer. */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-0 h-0.5 origin-left rounded-full bg-orange-500 shadow-[0_0_0_1px_rgba(255,255,255,0.85)]"
+                      style={{
+                        width: AFSTAND,
+                        transform: `translateY(-50%) rotate(${hoek}deg)`,
+                      }}
+                    />
+                    {/* Het puntje dat het onderdeel aanwijst. */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-orange-500 shadow"
+                    />
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={(e) => kies(i, e.currentTarget)}
+                  aria-label={`Punt ${i + 1}: ${p.titel.replace(/\u00ad/g, "")}`}
+                  aria-expanded={i === actief}
+                  style={{ left: dx, top: dy }}
+                  className={`absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-sm font-black shadow-lg transition duration-300 hover:scale-110 ${
+                    i === actief
+                      ? "scale-110 bg-white text-orange-600"
+                      : "bg-orange-500 text-white"
+                  }`}
+                >
+                  {actief === null && (
+                    <span className="absolute inset-0 animate-ping rounded-full bg-orange-400/60 motion-reduce:hidden" />
+                  )}
+                  <span className="relative">{i + 1}</span>
+                  {/* Ook een tik op het onderdeel zelf opent de uitleg. */}
+                  {p.kant && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                      style={{
+                        left: `calc(50% - ${dx}px)`,
+                        top: `calc(50% - ${dy}px)`,
+                      }}
+                    />
+                  )}
+                </button>
+              </div>
+            );
+          })}
 
           <div aria-live="polite">
             {punt !== null && (
@@ -191,7 +253,7 @@ export default function KlikFoto({
         </div>
       </div>
 
-      <div className="rounded-[2rem] bg-slate-50 p-8 lg:p-10">
+      <div className="min-w-0 rounded-[2rem] bg-slate-50 p-5 sm:p-8 lg:p-10">
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-600">
           Tik op een punt
         </p>
@@ -217,7 +279,9 @@ export default function KlikFoto({
                 >
                   {i + 1}
                 </span>
-                {p.titel}
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {p.titel}
+                </span>
               </button>
             </li>
           ))}
