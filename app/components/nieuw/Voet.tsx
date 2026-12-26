@@ -2,6 +2,7 @@ import Stroomlijn from "./Stroomlijn";
 import {
   AANVRAAG_EVENEMENT,
   AANVRAAG_INSTALLATIE,
+  FOTO_CONTACT,
   HOME,
   WHATSAPP,
 } from "./links";
@@ -47,6 +48,22 @@ export default function Voet() {
         <div className="grid content-start gap-2 text-sm">
           <div className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
             Contact
+          </div>
+          <div className="mb-2 flex items-center gap-3">
+            {FOTO_CONTACT ? (
+              <img
+                src={FOTO_CONTACT}
+                alt="Freek van Mil"
+                width={56}
+                height={56}
+                loading="lazy"
+                className="h-14 w-14 rounded-full object-cover ring-2 ring-orange-400/60"
+              />
+            ) : null}
+            <div>
+              <p className="font-bold text-white">Freek van Mil</p>
+              <p>Je spreekt mij zelf</p>
+            </div>
           </div>
           <a
             href="mailto:info@vortexxgroup.nl"

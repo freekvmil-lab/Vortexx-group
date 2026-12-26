@@ -70,6 +70,9 @@ export default function KlikFoto({
     const f = foto.current;
     if (!k || !f || punt === null) return;
     const hoog = f.clientHeight;
+    // Is de foto lager dan de uitleg (liggende foto op een smalle telefoon), dan schuift de uitleg zelf.
+    k.style.maxHeight = `${hoog - 16}px`;
+    k.style.overflowY = "auto";
     const eigen = k.offsetHeight;
     const plek = (punt.y / 100) * hoog;
     const gewild = punt.y < 50 ? plek + 30 : plek - 30 - eigen;

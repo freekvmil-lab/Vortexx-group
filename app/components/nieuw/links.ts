@@ -9,3 +9,5 @@ export const AANVRAAG_INSTALLATIE = "/aanvraag/installatie";
 // Het gewone contactformulier onderaan de voorpagina.
 export const CONTACT = `${HOME}#contact`;
 export const WHATSAPP = "https://wa.me/31617303441";
+// Foto bij het contact onderaan. Leeg zolang er geen foto is.
+export const FOTO_CONTACT = "";

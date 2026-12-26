@@ -7,6 +7,7 @@ import { CERTIFICATEN } from "../components/nieuw/merken";
 import WhatsAppKeuze from "../components/nieuw/WhatsAppKeuze";
 import { AANVRAAG_INSTALLATIE } from "../components/nieuw/links";
 import Verschijn from "../components/nieuw/Verschijn";
+import SchakelaarVergelijk from "../components/nieuw/SchakelaarVergelijk";
 import Stroomlijn from "../components/nieuw/Stroomlijn";
 
 export const metadata = {
@@ -303,6 +304,31 @@ export default function Installatie() {
                   </li>
                 ))}
               </ul>
+              <h3 className="mt-8 text-sm font-bold uppercase tracking-[0.2em] text-orange-400">
+                Alles in één systeem
+              </h3>
+              <ul className="mt-4 flex flex-wrap gap-2.5">
+                {[
+                  "Licht",
+                  "Gordijnen en zonwering",
+                  "Klimaat en ventilatie",
+                  "Muziek",
+                  "Energie",
+                  "Deurbel en toegang",
+                ].map((naam) => (
+                  <li
+                    key={naam}
+                    className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-slate-100"
+                  >
+                    {naam}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300">
+                Omdat alles samenwerkt, kan het huis meedenken: gordijnen dicht
+                als de zon erop staat, en stroom gebruiken op het moment dat je
+                die zelf opwekt.
+              </p>
               <p className="mt-8 max-w-3xl text-base leading-7 text-slate-400">
                 We bouwen dit met Loxone, waarvan wij Silver Partner zijn.
                 Advies, levering, installatie en programmeren komen bij ons uit
@@ -310,6 +336,28 @@ export default function Installatie() {
               </p>
             </div>
           </div>
+        </Verschijn>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+        <Verschijn className="max-w-3xl">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-500">
+            Eén schakelaar
+          </p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">
+            Zeven bedieningen worden één schakelaar
+          </h2>
+          <p className="mt-4 text-lg leading-8 text-slate-600">
+            Vijf dimmers, een thermostaat en de bediening van de airco: in een
+            gewone kamer hangt de muur vol. Bij ons hangt er één schakelaar. Het
+            licht kies je per sfeer. De temperatuur meet hij zelf, zodat
+            verwarming en airco vanzelf meeregelen; bijstellen doe je op het
+            scherm aan de muur of op je telefoon. Tik op de punten om te zien
+            wat hij doet.
+          </p>
+        </Verschijn>
+        <Verschijn className="mt-8">
+          <SchakelaarVergelijk />
         </Verschijn>
       </section>
 
