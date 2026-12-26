@@ -74,7 +74,11 @@ const badkamer: Punt[] = [
     kant: "l",
     titel: "Licht in de nis",
     tekst:
-      "Ledlicht weggewerkt in de nis van de douche. Hier staat het op blauw.",
+      "Ledlicht weggewerkt in de nis van de douche; hier staat het op blauw. Ook dit licht is gekoppeld aan het systeem en hoort bij één lichtplan voor de hele badkamer.",
+    lijst: [
+      "Gaat mee met de sfeer die je kiest, samen met de spots",
+      "Geen losse afstandsbediening",
+    ],
   },
   {
     x: 19,
@@ -167,7 +171,12 @@ const keuken: Punt[] = [
     y: 47.5,
     kant: "l",
     titel: "Licht onder de kastjes",
-    tekst: "Licht op het werkblad, weggewerkt onder de bovenkast.",
+    tekst:
+      "Licht op het werkblad, weggewerkt onder de bovenkast. Het is gekoppeld aan het systeem en hoort bij één lichtplan voor de hele keuken.",
+    lijst: [
+      "Gaat mee met de sfeer die je kiest, samen met de spots",
+      "Geen los knopje onder de kast",
+    ],
   },
 ];
 
