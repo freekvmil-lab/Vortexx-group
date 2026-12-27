@@ -74,7 +74,17 @@ const basis = [
   },
 ];
 
-const ookNog = ["Wifi en netwerk", "Werktekeningen"];
+// Twee dingen die er altijd bij horen, elk met één zin.
+const ookNog = [
+  {
+    titel: "Wifi en netwerk",
+    tekst: "Overal goed bereik, bekabeld waar het kan. Met UniFi.",
+  },
+  {
+    titel: "Werktekeningen",
+    tekst: "Eerst op tekening: wat komt waar, met welke kabel.",
+  },
+];
 
 const stappen = [
   {
@@ -266,19 +276,21 @@ export default function Installatie() {
             </Verschijn>
           ))}
         </div>
-        <Verschijn>
-          <ul className="mt-8 flex flex-wrap items-center gap-2.5">
-            <li className="text-sm font-bold text-slate-500">Ook:</li>
-            {ookNog.map((naam) => (
-              <li
-                key={naam}
-                className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700"
-              >
-                {naam}
-              </li>
-            ))}
-          </ul>
-        </Verschijn>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          {ookNog.map((o, i) => (
+            <Verschijn key={o.titel} vertraging={i * 110}>
+              <article className="group h-full rounded-[1.75rem] border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-orange-300 hover:shadow-xl">
+                <div className="h-1 w-10 rounded-full bg-orange-500 transition-all duration-300 group-hover:w-20" />
+                <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-950">
+                  {o.titel}
+                </h3>
+                <p className="mt-4 text-base leading-7 text-slate-600">
+                  {o.tekst}
+                </p>
+              </article>
+            </Verschijn>
+          ))}
+        </div>
       </section>
 
       <section className="bg-slate-50 py-20">

@@ -44,7 +44,6 @@ export const ALLE_KLANTEN: Merk[] = FESTIVALS.flatMap((f, i) =>
 // Opleidingen en certificaten.
 export const CERTIFICATEN: Merk[] = [
   { naam: "VCA" },
-  { naam: "Hoogwerker" },
   { naam: "NEN 3140" },
   { naam: "NEN 1010" },
   {
