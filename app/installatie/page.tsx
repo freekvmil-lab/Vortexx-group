@@ -20,83 +20,62 @@ export const metadata = {
     "Elektra, verlichting, wifi en slimme bediening in huis en bedrijf.",
 };
 
-// Eigen foto's van ons werk. Bewust zonder nummers en uitleg: de foto's doen het werk.
-const fotos = [
+// Dezelfde opzet als de evenementenpagina: vier blokken, elk met één eigen foto en één zin.
+const onderdelen = [
   {
-    src: "/images/klik/badkamer-totaal.jpg",
-    naam: "Badkamer",
-    alt: "Badkamer met spots en een speaker in het plafond en een verlichte nis in de douche",
-    breedte: 1200,
-    hoogte: 1600,
-  },
-  {
-    src: "/images/klik/ramen.jpg",
-    naam: "Woonkamer",
-    alt: "Strak plafond met een inbouwspot boven grote ramen",
-    breedte: 1200,
-    hoogte: 1056,
-  },
-  {
-    src: "/images/klik/keuken-boven.jpg",
-    naam: "Keuken",
-    alt: "Keuken met inbouwspots in het plafond en een zwarte schakelaar naast de deur",
-    breedte: 900,
-    hoogte: 900,
-  },
-  {
-    src: "/images/klik/schakelaar.jpg",
-    naam: "Eén schakelaar",
-    alt: "Zwarte glazen schakelaar aan de muur",
-    breedte: 768,
-    hoogte: 576,
-  },
-  {
-    src: "/images/klik/meterkast.jpg",
-    naam: "Kast in opbouw",
-    alt: "Kast in opbouw, met klemmen, besturing en automaten",
-    breedte: 900,
-    hoogte: 1600,
-  },
-  {
-    src: "/images/verlichting.jpeg",
-    naam: "Licht in de nis",
-    alt: "Nis in een betegelde wand met blauw ledlicht",
-    breedte: 768,
-    hoogte: 1024,
-  },
-  {
-    src: "/images/elektra-renovatie.jpeg",
-    naam: "Bekabeling",
+    titel: "Elektra",
+    tekst:
+      "Stopcontacten, leidingen en groepenkast, netjes aangelegd en doorgemeten.",
+    foto: "/images/elektra-renovatie.jpeg",
     alt: "Buizen met bekabeling netjes naast elkaar tussen de balken van een plafond",
-    breedte: 768,
-    hoogte: 1024,
+    plek: "object-center",
   },
   {
-    src: "/images/klik/laser.jpg",
-    naam: "Uitzetten",
-    alt: "Open plafond met balken waar de plek van een inbouwdoos met een laser is uitgezet",
-    breedte: 1200,
-    hoogte: 1600,
+    titel: "Verlichting",
+    tekst: "Spots en ledlicht, dimbaar en precies waar je het wilt.",
+    foto: "/images/klik/badkamer-totaal.jpg",
+    alt: "Badkamer met spots, een speaker en een regendouche in het plafond",
+    plek: "object-center",
+  },
+  {
+    titel: "Slimme bediening",
+    tekst:
+      "Licht, gordijnen, klimaat en muziek vanaf één schakelaar per kamer. Met Loxone.",
+    foto: "/images/klik/schakelaar.jpg",
+    alt: "Zwarte glazen schakelaar aan de muur",
+    plek: "object-center",
+  },
+  {
+    titel: "Klussen",
+    tekst:
+      "Van een extra stopcontact tot al het installatiewerk bij je verbouwing, netjes afgewerkt.",
+    foto: "/images/klik/keuken-boven.jpg",
+    alt: "Afgewerkte keuken met inbouwspots in het plafond en een zwarte stalen deur",
+    plek: "object-center",
   },
 ];
 
-const diensten = [
-  "Elektra",
-  "Verlichting",
-  "Slimme bediening",
-  "Wifi en netwerk",
-  "Ventilatie",
-  "Klussen",
-  "Werktekeningen",
-];
+const ookNog = ["Wifi en netwerk", "Ventilatie", "Werktekeningen"];
 
-const systeem = [
-  "Licht",
-  "Gordijnen en zonwering",
-  "Klimaat en ventilatie",
-  "Muziek",
-  "Energie",
-  "Deurbel en toegang",
+const stappen = [
+  {
+    titel: "Aanvraag",
+    tekst: "Je vertelt wat er klaar moet zijn, in huis of bedrijf.",
+  },
+  {
+    titel: "Offerte",
+    tekst:
+      "Je krijgt een offerte met opdrachtbevestiging: wat we opleveren, wanneer en wat het kost.",
+  },
+  {
+    titel: "Akkoord",
+    tekst:
+      "Je geeft akkoord op de offerte. Daarna zetten we de klus in de planning.",
+  },
+  {
+    titel: "Uitvoering",
+    tekst: "Wij leggen aan, stellen in en leveren werkend op.",
+  },
 ];
 
 export default function Installatie() {
@@ -104,31 +83,82 @@ export default function Installatie() {
     <main lang="nl" className="vx-pagina min-h-screen bg-white text-slate-900">
       <Kop actief="/installatie" />
 
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-slate-100" />
-        <div className="vx-zweef absolute -right-10 -top-10 h-80 w-80 rounded-full bg-orange-200/70 blur-3xl" />
-        <div className="vx-zweef-terug absolute left-1/3 top-40 h-64 w-64 rounded-full bg-slate-300/50 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="vx-opkomst text-sm font-bold uppercase tracking-[0.2em] text-orange-500">
+      <section className="relative overflow-hidden bg-slate-950 text-white">
+        <div className="vx-zweef absolute -left-20 -top-20 h-96 w-96 rounded-full bg-orange-500/40 blur-3xl" />
+        <div className="vx-zweef-terug absolute -right-20 top-10 h-96 w-96 rounded-full bg-sky-500/30 blur-3xl" />
+        <div className="vx-zweef absolute bottom-0 left-1/2 h-72 w-72 rounded-full bg-lime-400/15 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+          <p className="vx-opkomst text-sm font-bold uppercase tracking-[0.2em] text-orange-400">
             Installatie en klussen
           </p>
           <h1
-            className="vx-opkomst mt-3 max-w-3xl text-4xl font-black leading-tight tracking-tight text-slate-950 md:text-6xl"
+            className="vx-opkomst mt-3 max-w-3xl text-4xl font-black leading-tight tracking-tight md:text-6xl"
             style={{ animationDelay: "140ms" }}
           >
             Elektra, licht en slimme bediening
           </h1>
           <p
-            className="vx-opkomst mt-6 max-w-2xl text-lg leading-8 text-slate-600"
+            className="vx-opkomst mt-6 max-w-2xl text-lg leading-8 text-slate-300"
             style={{ animationDelay: "300ms" }}
           >
-            In huis en bedrijf. Van de kast tot het scherm aan de muur.
+            In huis en bedrijf. Van de meterkast tot het scherm aan de muur.
           </p>
-          <ul
-            className="vx-opkomst mt-8 flex flex-wrap gap-2.5"
-            style={{ animationDelay: "380ms" }}
+          <a
+            href={AANVRAAG_INSTALLATIE}
+            className="vx-opkomst mt-8 inline-block rounded-2xl bg-orange-500 px-6 py-4 text-base font-bold text-white shadow-lg shadow-orange-500/30 transition hover:scale-[1.04]"
+            style={{ animationDelay: "460ms" }}
           >
-            {diensten.map((naam) => (
+            Aanvraag installatie
+          </a>
+        </div>
+        <div className="relative">
+          <p className="px-6 text-center text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+            Opleidingen en certificaten
+          </p>
+          <KlantenBand donker merken={CERTIFICATEN} />
+        </div>
+        <Stroomlijn donker />
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 py-20 lg:px-8">
+        <Verschijn className="max-w-3xl">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-500">
+            Wat we doen
+          </p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 md:text-5xl">
+            Vier dingen, goed geregeld
+          </h2>
+        </Verschijn>
+        <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {onderdelen.map((o, i) => (
+            <Verschijn key={o.titel} vertraging={i * 110}>
+              <article className="group h-full overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:border-orange-300 hover:shadow-xl">
+                <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={o.foto}
+                    alt={o.alt}
+                    loading="lazy"
+                    className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${o.plek}`}
+                  />
+                </div>
+                <div className="p-7">
+                  <div className="h-1 w-10 rounded-full bg-orange-500 transition-all duration-300 group-hover:w-20" />
+                  <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-950">
+                    {o.titel}
+                  </h3>
+                  <p className="mt-4 text-base leading-7 text-slate-600">
+                    {o.tekst}
+                  </p>
+                </div>
+              </article>
+            </Verschijn>
+          ))}
+        </div>
+        <Verschijn>
+          <ul className="mt-8 flex flex-wrap items-center gap-2.5">
+            <li className="text-sm font-bold text-slate-500">Ook:</li>
+            {ookNog.map((naam) => (
               <li
                 key={naam}
                 className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700"
@@ -137,102 +167,37 @@ export default function Installatie() {
               </li>
             ))}
           </ul>
+        </Verschijn>
+      </section>
+
+      <section className="bg-slate-50 py-20">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <Verschijn className="max-w-3xl">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-500">
+              Werkwijze
+            </p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 md:text-5xl">
+              Zo werkt een aanvraag
+            </h2>
+          </Verschijn>
+          <ol className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {stappen.map((s, i) => (
+              <li key={s.titel}>
+                <Verschijn vertraging={i * 110} className="h-full">
+                  <article className="group h-full rounded-[1.75rem] border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div className="h-1 w-10 rounded-full bg-orange-500 transition-all duration-300 group-hover:w-20" />
+                    <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-950">
+                      {s.titel}
+                    </h3>
+                    <p className="mt-4 text-base leading-7 text-slate-600">
+                      {s.tekst}
+                    </p>
+                  </article>
+                </Verschijn>
+              </li>
+            ))}
+          </ol>
         </div>
-      </section>
-
-      <div className="vx-opkomst" style={{ animationDelay: "460ms" }}>
-        <p className="px-6 text-center text-xs font-bold uppercase tracking-[0.2em] text-slate-500">
-          Opleidingen en certificaten
-        </p>
-        <KlantenBand merken={CERTIFICATEN} />
-      </div>
-
-      <section className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-        <Verschijn>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-500">
-            Ons werk
-          </p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 md:text-5xl">
-            Zo ziet het eruit
-          </h2>
-        </Verschijn>
-        {/* Foto's in kolommen, elk op zijn eigen hoogte. */}
-        <div className="mt-8 columns-2 gap-4 md:columns-3 lg:gap-6">
-          {fotos.map((foto) => (
-            <figure
-              key={foto.src}
-              className="group relative mb-4 break-inside-avoid overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-sm lg:mb-6"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={foto.src}
-                alt={foto.alt}
-                width={foto.breedte}
-                height={foto.hoogte}
-                loading="lazy"
-                className="block h-auto w-full transition duration-500 group-hover:scale-105"
-              />
-              <figcaption className="absolute bottom-3 left-3 rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm sm:text-sm">
-                {foto.naam}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <Stroomlijn />
-
-      <section className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-        <Verschijn>
-          <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 px-8 py-10 text-white lg:px-12">
-            <div className="vx-zweef absolute -left-16 -top-16 h-64 w-64 rounded-full bg-lime-400/15 blur-3xl" />
-            <div className="relative">
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-400">
-                Loxone Silver Partner
-              </p>
-              <h2 className="mt-4 text-3xl font-black tracking-tight md:text-4xl">
-                Een rij schakelaars naast de deur is verleden tijd
-              </h2>
-              <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-                Eén schakelaar per kamer, één scherm aan de muur en licht dat
-                vanzelf aangaat. Alles in één systeem.
-              </p>
-              <ul className="mt-6 flex flex-wrap gap-2.5">
-                {systeem.map((naam) => (
-                  <li
-                    key={naam}
-                    className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-slate-100"
-                  >
-                    {naam}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Verschijn>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 pb-20 lg:px-8">
-        <Verschijn>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-orange-500 to-orange-400 px-8 py-10 text-white lg:px-12">
-            <div className="vx-zweef-terug absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/25 blur-3xl" />
-            <div className="relative">
-              <h2 className="text-3xl font-black tracking-tight md:text-4xl">
-                Een klus of installatie laten doen?
-              </h2>
-              <p className="mt-4 max-w-2xl text-lg leading-8 text-white/90">
-                Vertel wat er klaar moet zijn. We bekijken je aanvraag. Kunnen
-                we het doen, dan krijg je een offerte met opdrachtbevestiging.
-              </p>
-              <a
-                href={AANVRAAG_INSTALLATIE}
-                className="mt-6 inline-block rounded-2xl bg-white px-6 py-4 text-base font-bold text-orange-600 shadow-lg transition hover:scale-[1.04]"
-              >
-                Aanvraag doen
-              </a>
-            </div>
-          </div>
-        </Verschijn>
       </section>
 
       <Voet />
