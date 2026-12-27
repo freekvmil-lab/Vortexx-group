@@ -23,6 +23,11 @@ function vandaagHier() {
   }).format(new Date());
 }
 
+// Zonder programma loopt de kalender een jaar vooruit.
+function overEenJaar(vandaag: string) {
+  return `${Number(vandaag.slice(0, 4)) + 1}${vandaag.slice(4)}`;
+}
+
 async function haalBeschikbaar(): Promise<Beschikbaar | null> {
   if (!PROGRAMMA) return null;
   try {
@@ -76,18 +81,16 @@ export default async function AanvraagPagina({
             className="vx-opkomst mt-3 max-w-3xl text-4xl font-black leading-tight tracking-tight text-slate-950 md:text-6xl"
             style={{ animationDelay: "140ms" }}
           >
-            {evenement && !beschikbaar
-              ? "Vertel wat er op je evenement moet staan"
-              : evenement
-                ? "Kies je dagen en vertel wat er moet staan"
-                : "Vertel wat je wilt laten maken"}
+            {evenement
+              ? "Kies je dagen en vertel wat er moet staan"
+              : "Vertel wat je wilt laten maken"}
           </h1>
           <p
             className="vx-opkomst mt-6 max-w-2xl text-lg leading-8 text-slate-600"
             style={{ animationDelay: "300ms" }}
           >
             {evenement && !beschikbaar
-              ? "Vertel om welke dagen het gaat en wat er moet staan. We bekijken je aanvraag. Kunnen we het doen, dan krijg je een offerte met opdrachtbevestiging."
+              ? "Kies je dagen in de kalender en vertel wat er moet staan. We bekijken je aanvraag en laten weten of het op die dagen kan. Kunnen we het doen, dan krijg je een offerte met opdrachtbevestiging."
               : evenement
                 ? "In de kalender zie je wanneer we ruimte hebben. We bekijken je aanvraag. Kunnen we het doen, dan krijg je een offerte met opdrachtbevestiging."
                 : "Elektra, verlichting, slimme bediening of netwerk in huis of bedrijf. We bekijken je aanvraag. Kunnen we het doen, dan krijg je een offerte met opdrachtbevestiging."}
@@ -121,7 +124,7 @@ export default async function AanvraagPagina({
               actie={beschikbaar ? `${PROGRAMMA}/aanvraag` : ""}
               soort={soort}
               vandaag={beschikbaar ? beschikbaar.vandaag : vandaagHier()}
-              tot={beschikbaar ? beschikbaar.tot : vandaagHier()}
+              tot={beschikbaar ? beschikbaar.tot : overEenJaar(vandaagHier())}
               vol={beschikbaar ? beschikbaar.vol : []}
             />
           </div>
