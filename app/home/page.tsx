@@ -82,7 +82,7 @@ export default function Voorstel() {
               width={1024}
               height={1536}
               alt="Keuken met strakke afwerking en slimme verlichting"
-              className="vx-kenburns absolute inset-0 h-full w-full object-cover"
+              className="vx-toon vx-kenburns absolute inset-0 h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent" />
             <div className="relative text-white">
@@ -141,7 +141,7 @@ export default function Voorstel() {
               loading="lazy"
               decoding="async"
               alt="Badkamerplafond met inbouwspeaker en spots"
-              className="h-full max-h-[520px] min-h-[420px] w-full rounded-[1.5rem] object-cover object-center"
+              className="vx-toon h-full max-h-[520px] min-h-[420px] w-full rounded-[1.5rem] object-cover object-center"
             />
           </Verschijn>
           <Verschijn

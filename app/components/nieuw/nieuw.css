@@ -304,3 +304,8 @@
     animation: none;
   }
 }
+
+/* Alle foto's in één toon: minder kleur, iets warmer, zodat ze bij elkaar horen */
+.vx-toon {
+  filter: grayscale(0.7) sepia(0.22) saturate(1.1) contrast(1.05);
+}

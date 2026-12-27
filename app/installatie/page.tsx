@@ -219,18 +219,18 @@ export default function Installatie() {
                   width={730}
                   height={305}
                   loading="lazy"
-                  className="h-full w-full object-cover"
+                  className="vx-toon h-full w-full object-cover"
                 />
               </figure>
               <figure className="col-span-5 overflow-hidden rounded-[1.5rem] bg-slate-900 sm:col-span-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/klik/schakelaar.jpg"
+                  src="/images/klik/schakelaar-dicht.jpg"
                   alt="Zwarte glazen schakelaar aan de muur"
-                  width={768}
-                  height={576}
+                  width={480}
+                  height={360}
                   loading="lazy"
-                  className="h-full w-full object-cover"
+                  className="vx-toon h-full w-full object-cover"
                 />
               </figure>
             </div>
@@ -260,7 +260,7 @@ export default function Installatie() {
                     src={o.foto}
                     alt={o.alt}
                     loading="lazy"
-                    className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                    className="vx-toon h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                   />
                 </div>
                 <div className="p-7">
