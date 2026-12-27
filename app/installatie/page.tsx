@@ -7,6 +7,7 @@ import { AANVRAAG_INSTALLATIE } from "../components/nieuw/links";
 import Verschijn from "../components/nieuw/Verschijn";
 import Stroomlijn from "../components/nieuw/Stroomlijn";
 import SlimHuis from "../components/nieuw/SlimHuis";
+import { BreinIcoon, BreinLijn } from "../components/nieuw/Brein";
 
 export const metadata = {
   title: "Installatie en klussen | Vortexx Group B.V.",
@@ -29,19 +30,19 @@ const slim = [
   },
   {
     titel: "Gordijnen en zonwering",
-    tekst: "Dicht bij felle zon, open als je opstaat.",
+    tekst: "Gaan automatisch mee met de zon en het moment van de dag.",
   },
   {
     titel: "Klimaat en ventilatie",
-    tekst: "Temperatuur per kamer te regelen, met frisse lucht.",
+    tekst: "Per kamer de juiste temperatuur en genoeg frisse lucht.",
   },
   {
     titel: "Muziek",
-    tekst: "In de kamers die jij kiest, vanaf dezelfde schakelaar.",
+    tekst: "In het hele huis. Spotify per ruimte, of in alle ruimtes tegelijk.",
   },
   {
     titel: "Energie",
-    tekst: "Zonnepanelen en verbruik in één overzicht.",
+    tekst: "Je zonnepanelen, accu en warmtepomp in één overzicht.",
   },
   {
     titel: "Deurbel en toegang",
@@ -73,7 +74,7 @@ const basis = [
   },
 ];
 
-const ookNog = ["Wifi en netwerk", "Ventilatie", "Werktekeningen"];
+const ookNog = ["Wifi en netwerk", "Werktekeningen"];
 
 const stappen = [
   {
@@ -132,10 +133,16 @@ export default function Installatie() {
             </a>
           </div>
           <div
-            className="vx-opkomst mx-auto w-full max-w-xl"
+            className="vx-opkomst mx-auto w-full max-w-2xl"
             style={{ animationDelay: "300ms" }}
           >
-            <SlimHuis />
+            {/* Smal scherm: alleen het huis. Breder: met de schuur erbij. */}
+            <div className="sm:hidden">
+              <SlimHuis />
+            </div>
+            <div className="hidden sm:block">
+              <SlimHuis schuur />
+            </div>
           </div>
         </div>
         <div className="relative">
@@ -156,7 +163,10 @@ export default function Installatie() {
             Alles werkt samen
           </h2>
         </Verschijn>
-        <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-10">
+          <BreinLijn />
+        </div>
+        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {slim.map((o, i) => (
             <Verschijn key={o.titel} vertraging={i * 90}>
               <article className="group h-full rounded-[1.75rem] border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-orange-300 hover:shadow-xl">
@@ -176,6 +186,7 @@ export default function Installatie() {
       <section className="bg-slate-950 py-20 text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-2 lg:px-8">
           <Verschijn>
+            <BreinIcoon className="vx-brein-klop mb-6 h-16 w-16" />
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-400">
               Loxone Silver Partner
             </p>
@@ -183,9 +194,9 @@ export default function Installatie() {
               Het brein zit in de meterkast
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
-              Eén systeem stuurt alles aan. Het licht reageert op waar je bent,
-              de rest bedien je met één schakelaar of een scherm aan de muur.
-              Jij kiest wat erin komt.
+              Eén systeem stuurt alles aan. Veel gaat vanzelf, de rest bedien je
+              met een schakelaar of een scherm aan de muur. Jij kiest wat erin
+              komt.
             </p>
           </Verschijn>
           <Verschijn vertraging={120}>
@@ -226,7 +237,10 @@ export default function Installatie() {
             Eerst goed aangelegd
           </h2>
         </Verschijn>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-10">
+          <BreinLijn />
+        </div>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
           {basis.map((o, i) => (
             <Verschijn key={o.titel} vertraging={i * 110}>
               <article className="group h-full overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:border-orange-300 hover:shadow-xl">

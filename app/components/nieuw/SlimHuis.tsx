@@ -1,350 +1,253 @@
-"use client";
+import { BREIN_PADEN } from "./Brein";
 
-import { useState } from "react";
+// Een getekend huis met in het midden het brein. Vanuit het brein lopen lijnen, als sporen op een
+// printplaat, naar alles wat het aanstuurt, met een lichtje dat erdoorheen loopt
+// (dezelfde beweging als de kabel in Stroomlijn). Met `schuur` staat er een schuur naast
+// met de accu en de warmtepomp; zonder is het alleen het huis (voor een smal scherm).
+const BREIN = { x: 270, y: 340 };
 
-// Een huis opgebouwd uit echte foto's, met in het midden het brein.
-// Vanuit het brein lopen lijnen door de muren naar de tegels van een dashboard,
-// met een lichtje dat erdoorheen loopt (dezelfde beweging als de kabel in Stroomlijn).
-// De waarden in de tegels zijn een voorbeeld. Het licht kun je zelf bedienen: elke tik is een stand verder.
+type Punt = {
+  naam: string;
+  x: number;
+  y: number;
+  breed: number;
+  lijn: string;
+  eind: [number, number];
+};
 
-const BREIN = { x: 300, y: 372 };
-
-// Elke kamer: foto, plek in het huis, tegel en de lijn vanuit het brein.
-const kamers = [
+const inHuis: Punt[] = [
   {
-    naam: "Zonwering",
-    waarde: "open",
-    foto: "/images/klik/ramen.jpg",
-    x: 60,
-    y: 212,
-    tegelX: 150,
-    tegelY: 308,
-    lijn: "M262 372 H162 Q150 372 150 360 V337",
-    licht: false,
+    naam: "Zonnepanelen",
+    x: 270,
+    y: 172,
+    breed: 186,
+    lijn: "M270 294 V193",
+    eind: [270, 193],
   },
   {
     naam: "Licht",
-    waarde: "",
-    foto: "/images/klik/keuken-boven.jpg",
-    x: 304,
-    y: 212,
-    tegelX: 450,
-    tegelY: 308,
-    lijn: "M338 372 H438 Q450 372 450 360 V337",
-    licht: true,
+    x: 150,
+    y: 262,
+    breed: 96,
+    lijn: "M232 322 H166 Q150 322 150 306 V283",
+    eind: [150, 283],
   },
   {
-    naam: "Muziek",
-    waarde: "speelt",
-    foto: "/images/klik/badkamer-totaal.jpg",
-    x: 60,
-    y: 376,
-    tegelX: 150,
-    tegelY: 436,
-    lijn: "M262 372 H162 Q150 372 150 384 V407",
-    licht: false,
+    naam: "Gordijnen",
+    x: 390,
+    y: 262,
+    breed: 148,
+    lijn: "M308 322 H374 Q390 322 390 306 V283",
+    eind: [390, 283],
   },
   {
     naam: "Klimaat",
-    waarde: "21,5°",
-    foto: "/images/klik/schakelaar.jpg",
-    x: 304,
-    y: 376,
-    tegelX: 450,
-    tegelY: 436,
-    lijn: "M338 372 H438 Q450 372 450 384 V407",
-    licht: false,
+    x: 150,
+    y: 418,
+    breed: 124,
+    lijn: "M232 358 H166 Q150 358 150 374 V397",
+    eind: [150, 397],
+  },
+  {
+    naam: "Muziek",
+    x: 390,
+    y: 418,
+    breed: 116,
+    lijn: "M308 358 H374 Q390 358 390 374 V397",
+    eind: [390, 397],
+  },
+  {
+    naam: "Toegang",
+    x: 270,
+    y: 466,
+    breed: 130,
+    lijn: "M270 386 V445",
+    eind: [270, 445],
   },
 ];
 
-const ENERGIE = { x: 300, y: 138, lijn: "M300 334 V167" };
+const inSchuur: Punt[] = [
+  {
+    naam: "Accu",
+    x: 640,
+    y: 392,
+    breed: 96,
+    lijn: "M318 333 H624 Q640 333 640 349 V371",
+    eind: [640, 371],
+  },
+  {
+    naam: "Warmtepomp",
+    x: 640,
+    y: 458,
+    breed: 172,
+    lijn: "M318 347 H500 Q516 347 516 363 V442 Q516 458 532 458 H554",
+    eind: [554, 458],
+  },
+];
 
-// De standen van het licht, in de volgorde waarin je er doorheen tikt
-const STANDEN = [60, 100, 0, 30];
+// De zonnepanelen liggen op de rechterhelft van het dak: een strook langs de daklijn
+const DAK = { van: [270, 60], naar: [500, 222] };
+function opDak(t: number, uit: number): string {
+  const dx = DAK.naar[0] - DAK.van[0];
+  const dy = DAK.naar[1] - DAK.van[1];
+  const lengte = Math.hypot(dx, dy);
+  const x = DAK.van[0] + dx * t + (dy / lengte) * uit;
+  const y = DAK.van[1] + dy * t - (dx / lengte) * uit;
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
+}
+const PANELEN = [0.2, 0.42, 0.64].map(
+  (t) =>
+    `M${opDak(t, 6)} L${opDak(t + 0.2, 6)} L${opDak(t + 0.2, 20)} L${opDak(t, 20)} Z`,
+);
 
-const KAMER_B = 236;
-const KAMER_H = 156;
-const TEGEL_B = 164;
-const TEGEL_H = 58;
+const kleur = (i: number) => (i % 2 === 0 ? "#f97316" : "#fbbf24");
 
-function Tegel({
-  x,
-  y,
-  naam,
-  waarde,
-  balk,
-  vertraging,
-}: {
-  x: number;
-  y: number;
-  naam: string;
-  waarde: string;
-  balk?: number;
-  vertraging: number;
-}) {
-  const links = x - TEGEL_B / 2;
-  const boven = y - TEGEL_H / 2;
-  const metBalk = balk !== undefined;
-  const balkBreed = TEGEL_B - 92;
+export default function SlimHuis({ schuur = false }: { schuur?: boolean }) {
+  const punten = schuur ? [...inHuis, ...inSchuur] : inHuis;
+  const gloed = schuur ? "vx-brein-gloed-breed" : "vx-brein-gloed";
   return (
-    <g>
-      <rect
-        x={links}
-        y={boven}
-        width={TEGEL_B}
-        height={TEGEL_H}
-        rx="14"
-        fill="#020617"
-        fillOpacity="0.86"
+    <svg
+      viewBox={schuur ? "20 40 760 480" : "20 40 500 480"}
+      role="img"
+      aria-label={
+        schuur
+          ? "Een huis met een schuur. In het midden het brein, verbonden met zonnepanelen, licht, gordijnen, klimaat, muziek, toegang, de accu en de warmtepomp"
+          : "Een huis met in het midden het brein, verbonden met zonnepanelen, licht, gordijnen, klimaat, muziek en toegang"
+      }
+      className="vx-huis block h-auto w-full"
+    >
+      <defs>
+        <radialGradient id={gloed} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#f97316" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Het huis en de schuur: dak en muren */}
+      <g
+        fill="none"
         stroke="#ffffff"
         strokeOpacity="0.3"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M40 222 L270 60 L500 222" />
+        <path d="M70 200 V500 H470 V200" />
+        {schuur && (
+          <>
+            <path d="M525 350 L640 284 L755 350" />
+            <path d="M540 342 V500 H740 V342" />
+          </>
+        )}
+      </g>
+
+      {/* De zonnepanelen op het dak */}
+      <g
+        fill="#38bdf8"
+        fillOpacity="0.28"
+        stroke="#7dd3fc"
+        strokeOpacity="0.9"
         strokeWidth="1.5"
-      />
-      <circle
-        className="vx-tik"
-        cx={links + 18}
-        cy={y}
-        r="5"
-        fill={metBalk && balk === 0 ? "#64748b" : "#34d399"}
-        style={{ animationDelay: `${vertraging}s` }}
-      />
-      <text
-        x={links + 32}
-        y={y - 4}
-        fontSize="19"
-        fontWeight="800"
-        fill="#ffffff"
+        strokeLinejoin="round"
       >
-        {naam}
-      </text>
-      <text
-        x={links + 32}
-        y={y + 17}
-        fontSize="17"
-        fontWeight="700"
-        fill="#fbbf24"
-      >
-        {waarde}
-      </text>
-      {metBalk && (
-        <>
-          <rect
-            x={links + 78}
-            y={y + 9}
-            width={balkBreed}
-            height="6"
-            rx="3"
-            fill="#ffffff"
-            fillOpacity="0.18"
-          />
-          <rect
-            x={links + 78}
-            y={y + 9}
-            width={(balkBreed * (balk ?? 0)) / 100}
-            height="6"
-            rx="3"
-            fill="#fbbf24"
-            style={{ transition: "width 0.5s ease" }}
-          />
-        </>
-      )}
-    </g>
-  );
-}
-
-export default function SlimHuis() {
-  const [stap, setStap] = useState(0);
-  const licht = STANDEN[stap];
-  const verder = () => setStap((s) => (s + 1) % STANDEN.length);
-
-  return (
-    <figure>
-      <svg
-        viewBox="0 0 600 548"
-        role="group"
-        aria-label="Een huis met echte foto's van de kamers. In het midden het brein, verbonden met tegels voor zonwering, licht, muziek, klimaat en energie. De waarden zijn een voorbeeld."
-        className="vx-huis block h-auto w-full"
-      >
-        <defs>
-          <radialGradient id="vx-brein-gloed" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f97316" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="vx-kamer-schaduw" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#020617" stopOpacity="0" />
-            <stop offset="100%" stopColor="#020617" stopOpacity="0.3" />
-          </linearGradient>
-          {kamers.map((k, i) => (
-            <clipPath key={k.naam} id={`vx-kamer-${i}`}>
-              <rect x={k.x} y={k.y} width={KAMER_B} height={KAMER_H} rx="12" />
-            </clipPath>
-          ))}
-        </defs>
-
-        {/* Het dak */}
-        <path
-          d="M300 30 L566 200 H34 Z"
-          fill="#0f172a"
-          stroke="#ffffff"
-          strokeOpacity="0.32"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        {/* De muren */}
-        <rect
-          x="48"
-          y="200"
-          width="504"
-          height="344"
-          rx="18"
-          fill="#0f172a"
-          stroke="#ffffff"
-          strokeOpacity="0.32"
-          strokeWidth="3"
-        />
-
-        {/* De kamers: echte foto's */}
-        {kamers.map((k, i) => (
-          <g key={k.naam} clipPath={`url(#vx-kamer-${i})`}>
-            <image
-              href={k.foto}
-              x={k.x}
-              y={k.y}
-              width={KAMER_B}
-              height={KAMER_H}
-              preserveAspectRatio="xMidYMid slice"
-            />
-            <rect
-              x={k.x}
-              y={k.y}
-              width={KAMER_B}
-              height={KAMER_H}
-              fill="url(#vx-kamer-schaduw)"
-            />
-            {k.licht && (
-              <rect
-                x={k.x}
-                y={k.y}
-                width={KAMER_B}
-                height={KAMER_H}
-                fill="#020617"
-                fillOpacity={0.72 * (1 - licht / 100)}
-                style={{ transition: "fill-opacity 0.5s ease" }}
-              />
-            )}
-          </g>
+        {PANELEN.map((d) => (
+          <path key={d} d={d} />
         ))}
+      </g>
 
-        {/* De lijnen vanuit het brein */}
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {[...kamers.map((k) => k.lijn), ENERGIE.lijn].map((lijn, i) => (
-            <g key={lijn}>
-              <path
-                d={lijn}
-                stroke="#ffffff"
-                strokeOpacity="0.4"
-                strokeWidth="2.5"
-              />
-              <path
-                className="vx-stroom"
-                d={lijn}
-                pathLength={1000}
-                stroke={i % 2 === 0 ? "#f97316" : "#fbbf24"}
-                strokeWidth="4.5"
-                style={{
-                  strokeDasharray: "240 760",
-                  animationDuration: "2.8s",
-                  animationDelay: `${i * 0.45}s`,
-                }}
-              />
-            </g>
-          ))}
-        </g>
-
-        {/* Het brein */}
-        <circle cx={BREIN.x} cy={BREIN.y} r="84" fill="url(#vx-brein-gloed)" />
-        <circle
-          className="vx-vonk"
-          cx={BREIN.x}
-          cy={BREIN.y}
-          r="50"
-          fill="none"
-          stroke="#fbbf24"
-          strokeOpacity="0.55"
-          strokeWidth="2"
-          style={{ animationDuration: "3.2s" }}
-        />
-        <circle
-          cx={BREIN.x}
-          cy={BREIN.y}
-          r="40"
-          fill="#f97316"
-          stroke="#020617"
-          strokeWidth="3"
-        />
-        <g
-          transform="translate(0 80)"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M296 266 C 290 257 277 259 275 268 C 265 268 260 278 265 286 C 257 293 260 306 269 308 C 270 319 284 325 296 317 Z" />
-          <path d="M304 266 C 310 257 323 259 325 268 C 335 268 340 278 335 286 C 343 293 340 306 331 308 C 330 319 316 325 304 317 Z" />
-          <path d="M296 281 H286 L279 274 M296 303 H284 L277 296 H270" />
-          <path d="M304 281 H314 L321 274 M304 303 H316 L323 296 H330" />
-        </g>
-
-        {/* De tegels van het dashboard */}
-        {kamers.map((k, i) => (
-          <Tegel
-            key={k.naam}
-            x={k.tegelX}
-            y={k.tegelY}
-            naam={k.naam}
-            waarde={k.licht ? (licht === 0 ? "uit" : `${licht}%`) : k.waarde}
-            balk={k.licht ? licht : undefined}
-            vertraging={i * 0.5}
-          />
-        ))}
-        <Tegel
-          x={ENERGIE.x}
-          y={ENERGIE.y}
-          naam="Energie"
-          waarde="3,2 kW"
-          vertraging={2}
-        />
-
-        {/* Het licht bedien je zelf: de hele kamer is de knop */}
-        {kamers
-          .filter((k) => k.licht)
-          .map((k) => (
-            <rect
-              key={k.naam}
-              x={k.x}
-              y={k.y}
-              width={KAMER_B}
-              height={KAMER_H}
-              rx="12"
-              fill="transparent"
-              role="button"
-              tabIndex={0}
-              aria-label={`Licht, nu ${licht === 0 ? "uit" : `${licht} procent`}. Tik voor de volgende stand.`}
-              className="cursor-pointer outline-none focus-visible:stroke-orange-400 focus-visible:[stroke-width:3]"
-              onClick={verder}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  verder();
-                }
+      {/* De lijnen vanuit het brein */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {punten.map((p, i) => (
+          <g key={p.naam}>
+            <path
+              d={p.lijn}
+              stroke="#ffffff"
+              strokeOpacity="0.28"
+              strokeWidth="2.5"
+            />
+            <path
+              className="vx-stroom"
+              d={p.lijn}
+              pathLength={1000}
+              stroke={kleur(i)}
+              strokeWidth="4.5"
+              style={{
+                strokeDasharray: "220 780",
+                animationDuration: i > 5 ? "3.4s" : "2.6s",
+                animationDelay: `-${i * 0.4}s`,
               }}
             />
-          ))}
-      </svg>
-      <figcaption className="mt-3 text-center text-sm text-slate-400">
-        Tik op het licht in de keuken om te dimmen.
-      </figcaption>
-    </figure>
+          </g>
+        ))}
+      </g>
+
+      {/* Het brein */}
+      <circle cx={BREIN.x} cy={BREIN.y} r="96" fill={`url(#${gloed})`} />
+      <circle
+        className="vx-vonk"
+        cx={BREIN.x}
+        cy={BREIN.y}
+        r="60"
+        fill="none"
+        stroke="#fbbf24"
+        strokeOpacity="0.55"
+        strokeWidth="2"
+        style={{ animationDuration: "3.2s" }}
+      />
+      <circle cx={BREIN.x} cy={BREIN.y} r="48" fill="#f97316" />
+      <g
+        transform={`translate(${BREIN.x - 300} ${BREIN.y - 292})`}
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {BREIN_PADEN.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+
+      {/* De labels */}
+      {punten.map((p) => (
+        <g key={p.naam}>
+          <rect
+            x={p.x - p.breed / 2}
+            y={p.y - 21}
+            width={p.breed}
+            height="42"
+            rx="21"
+            fill="#0f172a"
+            stroke="#ffffff"
+            strokeOpacity="0.28"
+            strokeWidth="1.5"
+          />
+          <text
+            x={p.x}
+            y={p.y + 8}
+            textAnchor="middle"
+            fontSize="23"
+            fontWeight="700"
+            fill="#ffffff"
+          >
+            {p.naam}
+          </text>
+        </g>
+      ))}
+
+      {/* Een bolletje waar de lijn aankomt */}
+      <g stroke="#020617" strokeWidth="2">
+        {punten.map((p, i) => (
+          <circle
+            key={p.naam}
+            cx={p.eind[0]}
+            cy={p.eind[1]}
+            r="5"
+            fill={kleur(i)}
+          />
+        ))}
+      </g>
+    </svg>
   );
 }

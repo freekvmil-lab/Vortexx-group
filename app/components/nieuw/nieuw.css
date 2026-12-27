@@ -280,7 +280,27 @@
     animation: none;
   }
   /* Zonder beweging geen losse streepjes op de lijnen */
-  .vx-huis .vx-stroom {
+  .vx-huis .vx-stroom,
+  .vx-breinlijn .vx-stroom {
     display: none;
+  }
+}
+
+/* Het brein klopt zacht */
+@keyframes vx-brein-klop {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(249, 115, 22, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.75));
+  }
+}
+.vx-brein-klop {
+  animation: vx-brein-klop 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-brein-klop {
+    animation: none;
   }
 }
