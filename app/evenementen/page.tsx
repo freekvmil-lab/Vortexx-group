@@ -17,7 +17,7 @@ export const metadata = {
     type: "website",
   },
   description:
-    "Techniek voor evenementen: netwerk, stroom, werktekeningen en systeemtechniek, van opbouw tot afbouw.",
+    "Techniek voor evenementen: netwerk, stroom, audio, licht, rigging, werktekeningen en systeemtechniek, van opbouw tot afbouw.",
 };
 
 const onderdelen = [
@@ -30,6 +30,19 @@ const onderdelen = [
     titel: "Stroom",
     tekst:
       "Stroomverdeling van de bron tot het podium, veilig aangelegd en doorgemeten.",
+  },
+  {
+    titel: "Audio",
+    tekst: "Geluidssystemen opgebouwd, aangesloten en goed afgesteld.",
+  },
+  {
+    titel: "Licht",
+    tekst: "Lichtinstallaties opgehangen, aangesloten en klaar voor de show.",
+  },
+  {
+    titel: "Rigging",
+    tekst:
+      "Trussen en takels voor licht en geluid, opgebouwd volgens tekening.",
   },
   {
     titel: "Werktekeningen",
@@ -91,8 +104,9 @@ export default function Evenementen() {
             className="vx-opkomst mt-6 max-w-2xl text-lg leading-8 text-slate-300"
             style={{ animationDelay: "300ms" }}
           >
-            Netwerk, stroom, werktekeningen en systeemtechniek. Van de eerste
-            tekening tot de laatste kabel die weer in de kist gaat.
+            Netwerk, stroom, audio, licht en rigging, met werktekeningen en
+            systeemtechniek. Van de eerste tekening tot de laatste kabel die
+            weer in de kist gaat.
           </p>
           <a
             href={AANVRAAG_EVENEMENT}
@@ -114,12 +128,18 @@ export default function Evenementen() {
             Wat we doen
           </p>
           <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 md:text-5xl">
-            Vier dingen, goed geregeld
+            Zeven dingen, goed geregeld
           </h2>
         </Verschijn>
         <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {onderdelen.map((o, i) => (
-            <Verschijn key={o.titel} vertraging={i * 110}>
+            <Verschijn
+              key={o.titel}
+              vertraging={i * 110}
+              className={
+                i === onderdelen.length - 1 ? "md:col-span-2" : undefined
+              }
+            >
               <article className="group h-full rounded-[1.75rem] border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-orange-300 hover:shadow-xl">
                 <div className="h-1 w-10 rounded-full bg-orange-500 transition-all duration-300 group-hover:w-20" />
                 <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-950">

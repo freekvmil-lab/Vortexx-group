@@ -16,7 +16,7 @@ import Stroomlijn from "../components/nieuw/Stroomlijn";
 export const metadata = {
   title: "Vortexx Group B.V. | Installatie, klussen en evenementen",
   description:
-    "Installatie en klussen in huis en bedrijf, en techniek voor evenementen: netwerk, stroom, werktekeningen en systeemtechniek.",
+    "Installatie en klussen in huis en bedrijf, en techniek voor evenementen: netwerk, stroom, audio, licht, rigging, werktekeningen en systeemtechniek.",
   robots: { index: false, follow: false },
   openGraph: {
     title: "Vortexx Group B.V. | Installatie, klussen en evenementen",
@@ -117,8 +117,8 @@ export default function Voorstel() {
                 Evenementen
               </h2>
               <p className="mt-4 max-w-md text-lg leading-8 text-slate-200">
-                Netwerk en stroom op het terrein, werktekeningen en
-                systeemtechniek. Van opbouw tot afbouw.
+                Netwerk, stroom, audio, licht en rigging op het terrein, met
+                werktekeningen en systeemtechniek. Van opbouw tot afbouw.
               </p>
               <span className="mt-6 inline-block text-base font-bold text-orange-400 transition duration-300 group-hover:translate-x-2">
                 Bekijk wat we doen →
@@ -155,8 +155,7 @@ export default function Voorstel() {
               Niet alleen netjes gemaakt, maar ook technisch doordacht
             </h2>
             <p className="mt-5 text-lg leading-8 text-slate-600">
-              Dezelfde aanpak in een woning als op een festivalterrein: eerst
-              goed kijken en tekenen, dan netjes uitvoeren en doormeten.
+              Eerst goed kijken en tekenen, dan netjes uitvoeren en doormeten.
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {redenen.map((reden) => (

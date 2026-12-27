@@ -261,3 +261,26 @@
     transition: none;
   }
 }
+
+/* Het huis als dashboard: het lampje in elke tegel tikt */
+@keyframes vx-tik {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.vx-tik {
+  animation: vx-tik 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-tik {
+    animation: none;
+  }
+  /* Zonder beweging geen losse streepjes op de lijnen */
+  .vx-huis .vx-stroom {
+    display: none;
+  }
+}
