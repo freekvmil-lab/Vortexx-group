@@ -22,7 +22,15 @@ const WEEKDAGEN = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 // Wat je kunt aanvinken. Bij een evenement gaat het om wat er op het terrein moet staan,
 // bij elektra en installatie om wat er in huis of bedrijf gemaakt moet worden.
 const ONDERDELEN = {
-  evenement: ["Netwerk", "Stroom", "Werktekeningen", "Systeemtechniek"],
+  evenement: [
+    "Netwerk",
+    "Stroom",
+    "Audio",
+    "Licht",
+    "Rigging",
+    "Werktekeningen",
+    "Systeemtechniek",
+  ],
   installatie: [
     "Elektra en meterkast",
     "Verlichting",
@@ -36,6 +44,8 @@ const ONDERDELEN = {
 const PANDEN = ["Woning", "Bedrijfspand", "Verbouwing of nieuwbouw"];
 // Bij een evenement: welke delen van de klus erbij horen.
 const FASES = ["Werkvoorbereiding", "Preppen", "Uitvoering op locatie"];
+// Bij een evenement: hoe zeker de dagen bij de klant zijn.
+const ZEKERHEID = ["Optie", "Definitief"];
 // Bij een evenement: op welk deel van de dag we op het terrein terecht kunnen.
 const DAGDELEN = ["Overdag", "’s Avonds", "’s Nachts"];
 // Wat aan staat zolang de klant niets heeft aangetikt.
@@ -151,6 +161,7 @@ export default function AanvraagFormulier({
   const [pand, setPand] = useState("");
   const [toelichting, setToelichting] = useState("");
   const [fases, setFases] = useState<string[]>([]);
+  const [zekerheid, setZekerheid] = useState(""); // optie of definitief, vanuit de klant
   // Per gekozen dag: op welk deel van de dag we op het terrein terecht kunnen.
   const [dagdelen, setDagdelen] = useState<Record<string, string[]>>({});
   // Zijn er nog geen dagen bekend, dan geldt de keuze voor de hele aanvraag. Standaard overdag.
@@ -397,6 +408,9 @@ export default function AanvraagFormulier({
     onderdelen.length ? `Onderdelen: ${onderdelen.join(", ")}` : "",
     evenement && fases.length ? `Hoort erbij: ${fases.join(", ")}` : "",
     evenement && !begin && geenDatum ? "Dagen: nog niet bekend" : "",
+    evenement && begin && zekerheid
+      ? `Dagen bij de klant: ${zekerheid.toLowerCase()}`
+      : "",
     toelichting.trim(),
     dagdeelRegel,
   ]
@@ -735,6 +749,26 @@ export default function AanvraagFormulier({
           >
             {fout}
           </p>
+        )}
+
+        {begin && (
+          <fieldset className="mt-6">
+            <legend className="w-full border-t border-slate-200 pt-5 text-sm font-semibold text-slate-700">
+              Zijn deze dagen bij jullie een optie of definitief
+            </legend>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              {ZEKERHEID.map((naam) => (
+                <Keuze
+                  key={naam}
+                  naam={naam}
+                  aan={zekerheid === naam}
+                  wissel={() => setZekerheid(naam)}
+                  rond
+                  groep="zekerheid"
+                />
+              ))}
+            </div>
+          </fieldset>
         )}
 
         <div className="mt-6 border-t border-slate-200 pt-5">
