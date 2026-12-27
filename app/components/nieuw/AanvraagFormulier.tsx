@@ -36,6 +36,12 @@ const ONDERDELEN = {
 const PANDEN = ["Woning", "Bedrijfspand", "Verbouwing of nieuwbouw"];
 // Bij een evenement: welke delen van de klus erbij horen.
 const FASES = ["Werkvoorbereiding", "Preppen", "Uitvoering op locatie"];
+// Bij een evenement: op welk deel van de dag we op het terrein terecht kunnen.
+const DAGDELEN = ["Overdag", "’s Avonds", "’s Nachts"];
+// Wat aan staat zolang de klant niets heeft aangetikt.
+const STANDAARD = ["Overdag"];
+// Tot zoveel dagen kun je het dagdeel per dag kiezen.
+const MEESTE_DAGEN = 31;
 
 function iso(jaar: number, maand: number, dag: number) {
   return `${jaar}-${String(maand + 1).padStart(2, "0")}-${String(dag).padStart(2, "0")}`;
@@ -44,6 +50,29 @@ function iso(jaar: number, maand: number, dag: number) {
 function mooi(dag: string) {
   const [j, m, d] = dag.split("-").map(Number);
   return `${d} ${MAANDEN[m - 1]} ${j}`;
+}
+
+const MAANDEN_KORT = [
+  "jan",
+  "feb",
+  "mrt",
+  "apr",
+  "mei",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "okt",
+  "nov",
+  "dec",
+];
+
+// Een dag kort, met de weekdag ervoor: "di 12 jan".
+function kortDag(dag: string) {
+  const [j, m, d] = dag.split("-").map(Number);
+  const weekdag =
+    WEEKDAGEN[(new Date(Date.UTC(j, m - 1, d)).getUTCDay() + 6) % 7];
+  return `${weekdag} ${d} ${MAANDEN_KORT[m - 1]}`;
 }
 
 interface Props {
@@ -70,6 +99,7 @@ function Keuze({
   wissel,
   donker,
   rond = false,
+  klein = false,
   groep,
 }: {
   naam: string;
@@ -77,6 +107,7 @@ function Keuze({
   wissel: () => void;
   donker?: boolean;
   rond?: boolean;
+  klein?: boolean; // kleinere knop, voor een rij per dag
   groep?: string; // keuzerondjes die bij elkaar horen
 }) {
   const uit = donker
@@ -84,9 +115,11 @@ function Keuze({
     : "border-slate-300 bg-white text-slate-700 hover:border-orange-400";
   return (
     <label
-      className={`cursor-pointer rounded-2xl border px-4 py-3 text-sm font-bold transition duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-400 ${
-        aan ? "border-orange-500 bg-orange-500 text-white shadow-md" : uit
-      }`}
+      className={`relative cursor-pointer border font-bold transition duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-400 ${
+        klein
+          ? "rounded-xl px-2.5 py-2 text-xs sm:px-3"
+          : "rounded-2xl px-4 py-3 text-sm"
+      } ${aan ? "border-orange-500 bg-orange-500 text-white shadow-md" : uit}`}
     >
       <input
         type={rond ? "radio" : "checkbox"}
@@ -118,6 +151,12 @@ export default function AanvraagFormulier({
   const [pand, setPand] = useState("");
   const [toelichting, setToelichting] = useState("");
   const [fases, setFases] = useState<string[]>([]);
+  // Per gekozen dag: op welk deel van de dag we op het terrein terecht kunnen.
+  const [dagdelen, setDagdelen] = useState<Record<string, string[]>>({});
+  // Zijn er nog geen dagen bekend, dan geldt de keuze voor de hele aanvraag. Standaard overdag.
+  const [dagdeelAlgemeen, setDagdeelAlgemeen] = useState<string[]>(STANDAARD);
+  // Een dag waar nog niets is aangetikt neemt de keuze voor de hele aanvraag over.
+  const vanDag = (dag: string) => dagdelen[dag] ?? dagdeelAlgemeen;
   const [geenDatum, setGeenDatum] = useState(false); // "de dagen weet ik nog niet"
   const [fout, setFout] = useState("");
   const kalender = useRef<HTMLDivElement>(null);
@@ -160,6 +199,39 @@ export default function AanvraagFormulier({
     );
   }
 
+  function wisselDagdeel(dag: string, naam: string) {
+    setDagdelen((nu) => {
+      const lijst = nu[dag] ?? dagdeelAlgemeen;
+      return {
+        ...nu,
+        [dag]: lijst.includes(naam)
+          ? lijst.filter((n) => n !== naam)
+          : [...lijst, naam],
+      };
+    });
+  }
+
+  // Eén tik voor alle gekozen dagen. Staat het al bij elke dag aan, dan gaat het overal uit.
+  function wisselAlleDagen(naam: string) {
+    setDagdelen((nu) => {
+      const overal = gekozenDagen.every((dag) =>
+        (nu[dag] ?? dagdeelAlgemeen).includes(naam),
+      );
+      const straks = { ...nu };
+      for (const dag of gekozenDagen) {
+        const lijst = (nu[dag] ?? dagdeelAlgemeen).filter((n) => n !== naam);
+        straks[dag] = overal ? lijst : [...lijst, naam];
+      }
+      return straks;
+    });
+  }
+
+  function wisselDagdeelAlgemeen(naam: string) {
+    setDagdeelAlgemeen((nu) =>
+      nu.includes(naam) ? nu.filter((n) => n !== naam) : [...nu, naam],
+    );
+  }
+
   // Een evenement zonder dagen versturen kan alleen als je dat bewust aanvinkt.
   function bijVersturen(e: React.FormEvent<HTMLFormElement>) {
     if (evenement && !begin && !geenDatum) {
@@ -180,6 +252,61 @@ export default function AanvraagFormulier({
   }
 
   const laatste = eind || begin;
+
+  // Alle gekozen dagen op een rij, van de eerste tot en met de laatste.
+  const gekozenDagen: string[] = [];
+  if (begin) {
+    const [j, m, d] = begin.split("-").map(Number);
+    for (
+      let t = Date.UTC(j, m - 1, d);
+      gekozenDagen.length < 366;
+      t += 86400000
+    ) {
+      const dag = new Date(t).toISOString().slice(0, 10);
+      if (dag > laatste) break;
+      gekozenDagen.push(dag);
+    }
+  }
+  // Per dag kiezen kan tot een maand; bij een langere periode geldt de keuze voor alle dagen.
+  const perDag = gekozenDagen.length > 0 && gekozenDagen.length <= MEESTE_DAGEN;
+
+  // Wat is aangetikt, in de vaste volgorde van de knoppen.
+  function dagdeelTekst(lijst: string[]) {
+    return DAGDELEN.filter((d) => lijst.includes(d))
+      .join(", ")
+      .toLowerCase();
+  }
+
+  let dagdeelRegel = "";
+  if (evenement && perDag) {
+    // Een dag waar alles is uitgezet noemen we ook, anders lijkt hij vergeten.
+    const teksten = gekozenDagen.map(
+      (dag) => dagdeelTekst(vanDag(dag)) || "niets aangetikt",
+    );
+    if (teksten.every((t) => t === teksten[0])) {
+      dagdeelRegel =
+        gekozenDagen.length > 1
+          ? `Terrein toegankelijk, alle dagen: ${teksten[0]}`
+          : `Terrein toegankelijk: ${teksten[0]}`;
+    } else {
+      // Dagen achter elkaar met dezelfde keuze komen op één regel: "di 12 t/m do 14 jan".
+      const regels: string[] = [];
+      for (let a = 0; a < gekozenDagen.length;) {
+        let b = a;
+        while (b + 1 < gekozenDagen.length && teksten[b + 1] === teksten[a])
+          b++;
+        regels.push(
+          b === a
+            ? `- ${kortDag(gekozenDagen[a])}: ${teksten[a]}`
+            : `- ${kortDag(gekozenDagen[a])} t/m ${kortDag(gekozenDagen[b])}: ${teksten[a]}`,
+        );
+        a = b + 1;
+      }
+      dagdeelRegel = ["Terrein toegankelijk, per dag:", ...regels].join("\n");
+    }
+  } else if (evenement && (begin || geenDatum)) {
+    dagdeelRegel = `Terrein toegankelijk: ${dagdeelTekst(dagdeelAlgemeen) || "niets aangetikt"}`;
+  }
   const volInKeuze =
     begin !== "" && vol.some((dag) => dag >= begin && dag <= laatste);
 
@@ -271,6 +398,7 @@ export default function AanvraagFormulier({
     evenement && fases.length ? `Hoort erbij: ${fases.join(", ")}` : "",
     evenement && !begin && geenDatum ? "Dagen: nog niet bekend" : "",
     toelichting.trim(),
+    dagdeelRegel,
   ]
     .filter(Boolean)
     .join("\n");
@@ -608,6 +736,101 @@ export default function AanvraagFormulier({
             {fout}
           </p>
         )}
+
+        <div className="mt-6 border-t border-slate-200 pt-5">
+          <h3 className="text-sm font-semibold text-slate-700">
+            Wanneer kunnen we op het terrein terecht
+          </h3>
+          {(begin || geenDatum) && (
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              {perDag && gekozenDagen.length > 1
+                ? "Standaard staat overdag aan. Is het op een dag anders, pas die dag dan aan. Je kunt meer dan één keuze aantikken."
+                : "Standaard staat overdag aan. Je kunt meer dan één keuze aantikken."}
+            </p>
+          )}
+
+          {!begin && !geenDatum && (
+            <p className="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600">
+              Kies eerst je dagen. Daarna kun je dit per dag aangeven.
+            </p>
+          )}
+
+          {perDag && (
+            <div
+              className={`mt-3 grid gap-2 ${
+                gekozenDagen.length > 8 ? "max-h-96 overflow-y-auto pr-1" : ""
+              }`}
+            >
+              {gekozenDagen.length > 1 && (
+                <fieldset className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-orange-50 px-3 py-2.5 sm:gap-2">
+                  <legend className="float-left w-full text-sm font-bold text-slate-900 sm:w-24">
+                    Alle dagen
+                  </legend>
+                  {DAGDELEN.map((naam) => (
+                    <Keuze
+                      key={naam}
+                      naam={naam}
+                      aan={gekozenDagen.every((dag) =>
+                        vanDag(dag).includes(naam),
+                      )}
+                      wissel={() => wisselAlleDagen(naam)}
+                      klein
+                    />
+                  ))}
+                </fieldset>
+              )}
+              {gekozenDagen.map((dag) => (
+                <fieldset
+                  key={dag}
+                  className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-slate-50 px-3 py-2.5 sm:gap-2"
+                >
+                  <legend className="float-left w-full text-sm font-bold text-slate-800 sm:w-24">
+                    {kortDag(dag)}
+                  </legend>
+                  {DAGDELEN.map((naam) => (
+                    <Keuze
+                      key={naam}
+                      naam={naam}
+                      aan={vanDag(dag).includes(naam)}
+                      wissel={() => wisselDagdeel(dag, naam)}
+                      klein
+                    />
+                  ))}
+                </fieldset>
+              ))}
+            </div>
+          )}
+
+          {!perDag && (begin || geenDatum) && (
+            <fieldset className="mt-3">
+              <legend className="sr-only">
+                Wanneer kunnen we op het terrein terecht
+              </legend>
+              <div className="flex flex-wrap gap-2.5">
+                {DAGDELEN.map((naam) => (
+                  <Keuze
+                    key={naam}
+                    naam={naam}
+                    aan={dagdeelAlgemeen.includes(naam)}
+                    wissel={() => wisselDagdeelAlgemeen(naam)}
+                  />
+                ))}
+              </div>
+              {begin && (
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Bij meer dan {MEESTE_DAGEN} dagen geldt dit voor de hele
+                  periode. Is het per dag anders, zet dat dan bij ‘Vertel wat er
+                  klaar moet zijn’.
+                </p>
+              )}
+            </fieldset>
+          )}
+
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            Gelden er vaste tijden op het terrein, zet die dan bij opbouw en
+            afbouw.
+          </p>
+        </div>
       </div>
 
       <div className="rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl lg:p-8">
@@ -661,7 +884,7 @@ export default function AanvraagFormulier({
               <input
                 name="datums"
                 maxLength={200}
-                placeholder="Bijvoorbeeld opbouw vanaf 08:00"
+                placeholder="Opbouw klaar vr 16:00, terrein leeg zo 22:00"
                 className={veld}
               />
             </label>
@@ -671,7 +894,7 @@ export default function AanvraagFormulier({
             <textarea
               required
               rows={4}
-              maxLength={3000}
+              maxLength={2400}
               value={toelichting}
               onChange={(e) => setToelichting(e.target.value)}
               placeholder="Bijvoorbeeld: netwerk en stroom op het terrein, opgebouwd en na afloop afgebouwd"

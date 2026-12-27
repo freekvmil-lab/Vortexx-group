@@ -53,7 +53,7 @@ export default function Voet() {
             {FOTO_CONTACT ? (
               <img
                 src={FOTO_CONTACT}
-                alt="Freek van Mil"
+                alt="Freek"
                 width={56}
                 height={56}
                 loading="lazy"
@@ -61,7 +61,7 @@ export default function Voet() {
               />
             ) : null}
             <div>
-              <p className="font-bold text-white">Freek van Mil</p>
+              <p className="font-bold text-white">Freek</p>
               <p>Je spreekt mij zelf</p>
             </div>
           </div>

@@ -53,6 +53,6 @@ export const CERTIFICATEN: Merk[] = [
     bij: "Full Stack Professional",
   },
   { naam: "Loxone Silver Partner" },
-  { naam: "Mbo AV-productie, lichttechnicus" },
-  { naam: "Mbo Medewerker ICT" },
+  { naam: "AV-productie" },
+  { naam: "ICT" },
 ];
