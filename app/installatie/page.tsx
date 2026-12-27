@@ -82,14 +82,14 @@ const stappen = [
     tekst: "Je vertelt wat er klaar moet zijn, in huis of bedrijf.",
   },
   {
-    titel: "Offerte",
+    titel: "Overleg",
     tekst:
-      "Je krijgt een offerte met opdrachtbevestiging: wat we opleveren, wanneer en wat het kost.",
+      "We bellen of komen langs, denken mee en stemmen af wat het beste past.",
   },
   {
-    titel: "Akkoord",
+    titel: "Offerte",
     tekst:
-      "Je geeft akkoord op de offerte. Daarna zetten we de klus in de planning.",
+      "Je krijgt een offerte met opdrachtbevestiging: wat we opleveren, wanneer en wat het kost. Na je akkoord plannen we het in.",
   },
   {
     titel: "Uitvoering",

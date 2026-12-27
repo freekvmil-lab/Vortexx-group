@@ -64,15 +64,15 @@ const stappen = [
   },
   {
     nummer: "02",
-    titel: "Offerte",
+    titel: "Overleg",
     tekst:
-      "Je krijgt een offerte met opdrachtbevestiging: wat we opleveren, wanneer en wat het kost.",
+      "We bellen of komen langs, denken mee en stemmen af wat het beste past.",
   },
   {
     nummer: "03",
-    titel: "Akkoord",
+    titel: "Offerte",
     tekst:
-      "Je geeft akkoord op de offerte. Daarna zetten we de klus in de planning.",
+      "Je krijgt een offerte met opdrachtbevestiging: wat we opleveren, wanneer en wat het kost. Na je akkoord plannen we het in.",
   },
   {
     nummer: "04",
